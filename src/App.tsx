@@ -1,4 +1,4 @@
-import {ArrowLeft, ChevronLeft, ChevronRight, Download, Grid2x2, Search, X} from 'lucide-react';
+import {ChevronLeft, ChevronRight, Search, X} from 'lucide-react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Book3DStage} from './components/Book3DStage';
 import {BackCoverPage, FrontCoverPage} from './components/BookCoverPages';
@@ -387,54 +387,17 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full select-none">
-      {/* Top-Left Circular Back-to-Cover Button (Builder Passport layout) */}
-      <button
-        type="button"
-        onClick={() => (pageIndex === 0 ? setProjectPickerOpen((v) => !v) : jumpDirect(0))}
-        aria-label={pageIndex === 0 ? 'Open journal index' : 'Back to cover'}
-        title={pageIndex === 0 ? 'Browse all pages' : 'Back to cover'}
-        className="fixed top-5 left-5 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#1E2433] shadow-[0_4px_14px_rgba(0,0,0,0.2)] transition-transform duration-150 hover:scale-105 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        {pageIndex === 0 ? (
-          <Grid2x2 className="h-4 w-4" aria-hidden="true" />
-        ) : (
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        )}
-      </button>
-
-      {/* Top-Center Floating White Pill */}
-      <header className="pointer-events-none fixed inset-x-0 top-5 z-40 flex justify-center pl-16 pr-3 sm:px-16">
-        <div className="pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full bg-white/95 py-1.5 pr-2 pl-3.5 text-[#1E1A16] shadow-[0_6px_22px_rgba(0,0,0,0.2)] sm:gap-2 sm:pl-4">
-          <span className="hidden truncate font-serif-book text-[13px] font-medium tracking-tight text-[#1E1A16] sm:inline">
-            Muhammad Ali Jayyad Journal
-          </span>
-          <span className="truncate font-serif-book text-[12px] font-medium tracking-tight text-[#1E1A16] sm:hidden">
-            MAJ Journal
-          </span>
-          <span className="hidden sm:inline font-mono-tech text-[10.5px] text-[#7A6B5C]">
-            {pageIndex + 1}/{totalPages}
-          </span>
-          <span aria-hidden="true" className="h-3.5 w-px bg-[#DFD6CB]" />
-          <button
-            ref={indexBtnRef}
-            type="button"
-            onClick={() => setProjectPickerOpen((v) => !v)}
-            aria-expanded={projectPickerOpen}
-            className="rounded-full px-2.5 py-1 font-mono-tech text-[11px] font-medium text-[#4A2E1E] transition-colors hover:bg-[#F3ECE4] whitespace-nowrap shrink-0"
-          >
-            Index
-          </button>
-          <button
-            type="button"
-            onClick={handleDownloadCard}
-            aria-label="Save journal card PNG"
-            title="Save PNG card"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#472B1A] px-3 py-1 font-mono-tech text-[11px] font-medium text-[#FBF4E8] transition-colors hover:bg-[#5E3A24] whitespace-nowrap shrink-0"
-          >
-            <Download className="h-3 w-3" aria-hidden="true" />
-            Save
-          </button>
-        </div>
+      {/* Top-Center Minimal Index Button blended with the dark workbench */}
+      <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4 sm:top-5">
+        <button
+          ref={indexBtnRef}
+          type="button"
+          onClick={() => setProjectPickerOpen((v) => !v)}
+          aria-expanded={projectPickerOpen}
+          className="pointer-events-auto rounded-full border border-[#e3c48e]/22 bg-[#180f08]/45 px-4 py-1.5 font-mono-tech text-[11px] font-medium tracking-wider text-[#f0dec0]/90 backdrop-blur-md shadow-[0_4px_18px_rgba(0,0,0,0.3)] transition-all duration-200 hover:border-[#e3c48e]/45 hover:bg-[#27180d]/72 hover:text-[#fff3dd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3c48e]/60"
+        >
+          Index
+        </button>
       </header>
 
       {/* Left & Right Floating Edge Chevrons (compact translucent pills on mobile) */}
@@ -649,8 +612,8 @@ export default function App() {
             tooltipPage !== null ? (tooltipPage / Math.max(1, backCoverPage)) * 100 : 0;
 
           return (
-            <div className="pointer-events-auto relative flex w-full max-w-[540px] items-center gap-3 rounded-full bg-white/95 px-4 py-2.5 shadow-[0_6px_22px_rgba(22,44,70,0.22)]">
-              <span className="w-3 shrink-0 font-mono-tech text-[10px] font-medium text-[#6B5A49]">
+            <div className="pointer-events-auto relative flex w-full max-w-[540px] items-center gap-3 rounded-full border border-[#d9b882]/16 bg-[#160e07]/32 px-4 py-2 backdrop-blur-sm opacity-60 transition-all duration-200 hover:border-[#d9b882]/30 hover:bg-[#1a1008]/62 hover:opacity-100 focus-within:bg-[#1a1008]/62 focus-within:opacity-100">
+              <span className="w-3 shrink-0 font-mono-tech text-[10px] font-medium text-[#e8d5b5]/72">
                 1
               </span>
 
@@ -688,7 +651,7 @@ export default function App() {
                     jumpDirect(backCoverPage);
                   }
                 }}
-                className="relative flex h-6 flex-1 cursor-pointer touch-none items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#472B1A]"
+                className="relative flex h-6 flex-1 cursor-pointer touch-none items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3c48e]/60"
               >
                 {/* Live hover / drag tooltip dynamically anchored inside the bar bounds */}
                 {tooltipPage !== null ? (
@@ -697,14 +660,14 @@ export default function App() {
                       left: `${tooltipRatio.toFixed(2)}%`,
                       transform: `translateX(-${tooltipRatio.toFixed(1)}%)`,
                     }}
-                    className="pointer-events-none absolute -top-9 max-w-[260px] truncate whitespace-nowrap rounded-full bg-[#472B1A] px-3 py-1 font-mono-tech text-[10px] font-medium text-[#FBF4E8] shadow-md"
+                    className="pointer-events-none absolute -top-9 max-w-[260px] truncate whitespace-nowrap rounded-full border border-[#d9b882]/25 bg-[#23150b]/92 px-3 py-1 font-mono-tech text-[10px] font-medium text-[#f6e8cf] shadow-md backdrop-blur-sm"
                   >
                     {tooltipPage + 1} · {getPageLabel(tooltipPage)}
                   </div>
                 ) : null}
 
                 {/* Base track line */}
-                <div className="h-[3px] w-full rounded-full bg-[#DCE6F2]" />
+                <div className="h-[2px] w-full rounded-full bg-[#e6c999]/20" />
 
                 {/* Individual page tick marks (taller major marks for section starts) */}
                 <div
@@ -728,30 +691,30 @@ export default function App() {
                         style={{left: `${pct.toFixed(3)}%`}}
                         className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors ${
                           isMajor
-                            ? `h-3.5 w-[2px] ${isPassed ? 'bg-[#472B1A]/85' : 'bg-[#7A94B0]/85'}`
-                            : `h-2 w-px ${isPassed ? 'bg-[#472B1A]/45' : 'bg-[#A6BCD4]/75'}`
+                            ? `h-3 w-[1.5px] ${isPassed ? 'bg-[#ebd0a0]/80' : 'bg-[#e6c999]/35'}`
+                            : `h-1.5 w-px ${isPassed ? 'bg-[#ebd0a0]/45' : 'bg-[#e6c999]/18'}`
                         }`}
                       />
                     );
                   })}
                 </div>
 
-                {/* Espresso-brown progress fill */}
+                {/* Warm brass progress fill */}
                 <div
                   style={{width: `${displayRatio.toFixed(2)}%`}}
-                  className="pointer-events-none absolute left-0 h-[3px] rounded-full bg-[#472B1A]"
+                  className="pointer-events-none absolute left-0 h-[2px] rounded-full bg-[#d8ad6a]/85"
                 />
 
                 {/* Draggable thumb handle */}
                 <div
                   style={{left: `${displayRatio.toFixed(2)}%`}}
-                  className={`pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full bg-[#472B1A] ring-2 ring-white shadow-md transition-transform ${
+                  className={`pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-[#ebd0a0] ring-2 ring-[#1a1008]/75 shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-transform ${
                     isScrubbing ? 'scale-125 cursor-grabbing' : 'cursor-grab hover:scale-110'
                   }`}
                 />
               </div>
 
-              <span className="w-10 shrink-0 text-right font-mono-tech text-[10px] font-medium text-[#472B1A] tabular-nums">
+              <span className="w-10 shrink-0 text-right font-mono-tech text-[10px] font-medium text-[#e8d5b5]/80 tabular-nums">
                 {pageIndex + 1}/{totalPages}
               </span>
             </div>
