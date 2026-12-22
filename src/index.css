@@ -1,0 +1,310 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --mat-blue: #093935;
+  --mat-blue-deep: #052320;
+  --paper-cream: #f2efe8;
+  --leather-brown: #462a1a;
+  --leather-brown-deep: #2e1a0f;
+  --ink-black: #1d1e1c;
+  --ink-cobalt: #3c53e6;
+  --ink-coral: #e76565;
+  --ink-gold: #e9c44b;
+}
+
+body {
+  font-family: var(--font-serif);
+  background-color: var(--mat-blue);
+  overflow-x: hidden;
+}
+
+.font-display-condensed {
+  font-family: var(--font-display);
+}
+
+.font-serif-book {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deep walnut-oak & pine-emerald cutting-mat fallback surface */
+.cutting-mat-bg {
+  background-color: #4a2a12;
+  background-image:
+    radial-gradient(ellipse 80% 72% at 50% 48%, rgba(9, 57, 53, 0.42) 0%, rgba(5, 35, 32, 0.34) 56%, rgba(16, 8, 3, 0.56) 100%),
+    linear-gradient(180deg, #59351a 0%, #492913 54%, #381e0c 100%);
+}
+
+/* Photorealistic warm saddle-espresso full-grain brown leather cover */
+.leather-cover {
+  background-color: #462a1a;
+  background-image:
+    radial-gradient(circle at 26% 18%, rgba(214, 152, 98, 0.22) 0%, transparent 56%),
+    radial-gradient(circle at 84% 86%, rgba(16, 8, 4, 0.46) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(104, 62, 34, 0.16) 0%, rgba(44, 24, 13, 0.28) 100%),
+    url('./assets/images/leather_cover_texture_1797609510640.jpg');
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Rounded ribbed espresso-brown leather spine surface */
+.leather-spine {
+  background-color: #362013;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(16, 8, 4, 0.72) 0%,
+      rgba(196, 138, 92, 0.22) 28%,
+      rgba(86, 50, 28, 0.24) 56%,
+      rgba(12, 6, 3, 0.78) 100%
+    ),
+    url('./assets/images/leather_cover_texture_1797609510640.jpg');
+  background-size: 100% 100%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Archival paper fiber & fine vignette textures */
+.paper-grain-cream {
+  background-color: #f1ede4;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(140, 130, 108, 0.14) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(110, 100, 82, 0.018) 0px,
+      rgba(110, 100, 82, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 10px 10px;
+}
+
+.paper-grain-coral {
+  background-color: #ea6868;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(120, 26, 26, 0.16) 100%),
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 0);
+  background-size: 100% 100%, 11px 11px;
+}
+
+.paper-grain-cobalt {
+  background-color: #3f56e8;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(14, 24, 94, 0.22) 100%),
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 0);
+  background-size: 100% 100%, 11px 11px;
+}
+
+.paper-grain-gold {
+  background-color: #eac44b;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(110, 82, 12, 0.15) 100%),
+    radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 0);
+  background-size: 100% 100%, 11px 11px;
+}
+
+/* Deep directional studio cast shadow tinted for emerald-green cutting mat */
+.desk-cast-shadow {
+  background-image: radial-gradient(
+    ellipse 64% 62% at 50% 50%,
+    rgba(1, 8, 7, 0.86) 0%,
+    rgba(2, 12, 10, 0.56) 46%,
+    rgba(2, 12, 10, 0.2) 74%,
+    rgba(2, 12, 10, 0) 100%
+  );
+}
+
+/* Grounded two-layer physical resting shadow for the closed journal on the emerald cutting mat */
+.desk-closed-ao {
+  background-color: rgba(1, 7, 6, 0.72);
+  box-shadow:
+    3px 5px 10px rgba(1, 6, 5, 0.88),
+    10px 14px 26px rgba(1, 8, 7, 0.72);
+}
+
+.desk-closed-cast {
+  background-image: radial-gradient(
+    ellipse 68% 66% at 52% 52%,
+    rgba(1, 7, 6, 0.82) 0%,
+    rgba(2, 10, 8, 0.52) 48%,
+    rgba(2, 10, 8, 0.18) 76%,
+    rgba(2, 10, 8, 0) 100%
+  );
+}
+
+/* Overhead upper-left workshop lamp falloff with rich moody darkening across the bench */
+.workbench-lighting-grade {
+  background-image:
+    radial-gradient(ellipse 62% 56% at 28% 22%, rgba(255, 208, 128, 0.1) 0%, transparent 58%),
+    radial-gradient(ellipse 92% 88% at 50% 50%, rgba(10, 6, 3, 0.30) 24%, rgba(3, 2, 1, 0.78) 100%);
+}
+
+/* Optical radial light-reveal mask exposing true wood, mat, PCB & steel detail under the cursor */
+.workbench-lit-reveal {
+  -webkit-mask-image: radial-gradient(
+    330px circle at var(--lamp-mx, 28%) var(--lamp-my, 22%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.88) 18%,
+    rgba(0, 0, 0, 0.48) 42%,
+    rgba(0, 0, 0, 0.14) 68%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: radial-gradient(
+    330px circle at var(--lamp-mx, 28%) var(--lamp-my, 22%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.88) 18%,
+    rgba(0, 0, 0, 0.48) 42%,
+    rgba(0, 0, 0, 0.14) 68%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+/* Soft warm tungsten color-temperature pool complementing the photo reveal mask without washing out darks */
+.workbench-mouse-lamp {
+  background-image:
+    radial-gradient(
+      240px circle at var(--lamp-x, 28%) var(--lamp-y, 22%),
+      rgba(255, 226, 164, 0.34) 0%,
+      rgba(255, 198, 114, 0.14) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      480px circle at var(--lamp-x, 28%) var(--lamp-y, 22%),
+      rgba(255, 210, 132, 0.16) 0%,
+      rgba(255, 180, 92, 0.05) 54%,
+      transparent 82%
+    );
+  mix-blend-mode: soft-light;
+}
+
+@keyframes instrument-pulse {
+  0%,
+  100% {
+    opacity: 0.56;
+  }
+  50% {
+    opacity: 0.90;
+  }
+}
+
+.scope-phosphor-glow {
+  background-image: radial-gradient(
+    ellipse 65% 65% at 50% 50%,
+    rgba(64, 216, 255, 0.34) 0%,
+    rgba(255, 214, 72, 0.22) 55%,
+    transparent 82%
+  );
+  mix-blend-mode: screen;
+  animation: instrument-pulse 4.8s ease-in-out infinite;
+}
+
+.funcgen-lcd-glow {
+  background-image: radial-gradient(
+    ellipse 70% 70% at 50% 50%,
+    rgba(68, 168, 255, 0.46) 0%,
+    rgba(42, 122, 232, 0.18) 60%,
+    transparent 85%
+  );
+  mix-blend-mode: screen;
+  animation: instrument-pulse 6.2s ease-in-out infinite 1.2s;
+}
+
+/* Deep warm studio desk edge vignette */
+.canopy-shadows {
+  background-image:
+    radial-gradient(ellipse 88% 84% at 50% 50%, transparent 46%, rgba(3, 2, 1, 0.70) 100%);
+}
+
+/* 3D Page Stack Edge Striations */
+.page-stack-edges {
+  background-color: #ece6d8;
+  background-image:
+    linear-gradient(90deg, rgba(45, 36, 24, 0.14) 0%, transparent 25%, rgba(45, 36, 24, 0.18) 100%),
+    repeating-linear-gradient(
+      to right,
+      #c6bca8 0px,
+      #c6bca8 1px,
+      #f6f2e8 1px,
+      #f6f2e8 2.5px
+    );
+}
+
+.page-stack-edges-h {
+  background-color: #ece6d8;
+  background-image:
+    linear-gradient(180deg, rgba(45, 36, 24, 0.16) 0%, transparent 35%, rgba(45, 36, 24, 0.22) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      #c6bca8 0px,
+      #c6bca8 1px,
+      #f6f2e8 1px,
+      #f6f2e8 2.5px
+    );
+}
+
+/* Subtle custom scrollbar inside fixed-size journal pages */
+.journal-page-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(29, 30, 28, 0.22) transparent;
+}
+
+.journal-page-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.journal-page-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.journal-page-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(29, 30, 28, 0.2);
+  border-radius: 9999px;
+}
+
+.journal-page-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(29, 30, 28, 0.38);
+}
+
+/* Vertical dot-matrix perforation text on right book margin */
+.vertical-perforation {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.36em;
+  text-shadow: 0 0 0.5px rgba(29, 30, 28, 0.45);
+}
+
+/* Metallic silver/ice-blue foil text matching Google AI Studio Builder Passport */
+.foil-silver-text {
+  background-image: linear-gradient(
+    135deg,
+    #f6f8ff 0%,
+    #cbd8f4 36%,
+    #9eb2de 62%,
+    #e2ebff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(10, 15, 42, 0.72));
+}
+
+/* 3D CSS Utilities */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
