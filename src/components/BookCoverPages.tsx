@@ -24,7 +24,7 @@ export const FrontCoverPage = memo(function FrontCoverPage({
           : undefined
       }
       aria-label="Open Muhammad Ali Jayyad Journal"
-      className="group leather-cover relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-r-[18px] rounded-l-[4px] border border-[#9E704B]/38 px-5 py-6 text-left shadow-[inset_0_1px_1.5px_rgba(255,228,195,0.26),inset_-4px_-4px_14px_rgba(16,8,4,0.62)] transition-transform duration-150 ease-out active:scale-[0.992] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E3C48E] max-[959px]:rounded-[12px] max-[959px]:border-0 max-[959px]:px-6 max-[959px]:py-7 max-[959px]:shadow-[inset_0_1px_1.5px_rgba(255,228,195,0.18),inset_-3px_-4px_14px_rgba(16,8,4,0.56)] sm:px-7 sm:py-7"
+      className="group leather-cover relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-r-[18px] rounded-l-[4px] border border-[#9E704B]/38 px-5 py-6 text-left shadow-[inset_0_1px_1.5px_rgba(255,228,195,0.26),inset_-4px_-4px_14px_rgba(16,8,4,0.62)] transition-transform duration-150 ease-out active:scale-[0.992] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E3C48E] max-[959px]:rounded-[12px] max-[959px]:border-0 max-[959px]:px-6 max-[959px]:py-7 max-[959px]:shadow-[inset_0_1px_2px_rgba(255,234,204,0.24),inset_-2px_-3px_12px_rgba(16,8,4,0.42)] sm:px-7 sm:py-7"
     >
       {/* Subtle GPU-composited sheen reacting to mouse hover */}
       <div
@@ -32,13 +32,13 @@ export const FrontCoverPage = memo(function FrontCoverPage({
         style={{
           transform: 'translate3d(var(--sheen-tx, -7.5%), var(--sheen-ty, -11%), 0)',
         }}
-        className="pointer-events-none absolute -inset-1/2 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,224,184,0.21)_0%,rgba(196,136,86,0.08)_36%,transparent_66%)] transition-transform duration-200 ease-out"
+        className="pointer-events-none absolute -inset-1/2 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,224,184,0.21)_0%,rgba(196,136,86,0.08)_36%,transparent_66%)] transition-transform duration-200 ease-out max-[959px]:bg-[radial-gradient(circle_at_center,rgba(255,232,198,0.32)_0%,rgba(218,158,104,0.14)_42%,transparent_72%)]"
       />
 
       {/* Pressed Bookbinding Brown Leather Spine Hinge & Dual Crease Grooves */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-9 bg-gradient-to-r from-[#24130A]/92 via-[#593520]/44 to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-9 bg-gradient-to-r from-[#24130A]/92 via-[#593520]/44 to-transparent max-[959px]:from-[#24130A]/76 max-[959px]:via-[#593520]/30"
       />
       <div
         aria-hidden="true"
@@ -64,11 +64,11 @@ export const FrontCoverPage = memo(function FrontCoverPage({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-3 right-2.5 left-9 rounded-r-[12px] border border-l-0 border-dashed border-[#d9aa78]/18 max-[959px]:inset-y-2.5 max-[959px]:right-2 max-[959px]:left-6 max-[959px]:rounded-[8px] max-[959px]:border-l"
+        className="pointer-events-none absolute inset-y-3 right-2.5 left-9 rounded-r-[12px] border border-l-0 border-dashed border-[#d9aa78]/18 max-[959px]:inset-y-2.5 max-[959px]:right-2 max-[959px]:left-6 max-[959px]:rounded-[8px] max-[959px]:border-l max-[959px]:border-[#eab985]/26"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-r-[18px] rounded-l-[4px] bg-[radial-gradient(ellipse_82%_76%_at_48%_44%,transparent_54%,rgba(16,7,3,0.28)_100%)] max-[959px]:rounded-[12px]"
+        className="pointer-events-none absolute inset-0 rounded-r-[18px] rounded-l-[4px] bg-[radial-gradient(ellipse_82%_76%_at_48%_44%,transparent_54%,rgba(16,7,3,0.28)_100%)] max-[959px]:rounded-[12px] max-[959px]:bg-[radial-gradient(ellipse_86%_80%_at_44%_36%,rgba(255,224,186,0.12)_0%,transparent_58%,rgba(16,7,3,0.16)_100%)]"
       />
 
       {/* Lamp-coupled tungsten left-spine rim sheen & unlit cool ambient falloff */}
@@ -88,7 +88,7 @@ export const FrontCoverPage = memo(function FrontCoverPage({
       />
 
       {/* Top Blind-Debossed Header Row */}
-      <div className="leather-deboss-meta relative z-10 flex items-center justify-between gap-2 pl-6 pt-0.5 font-cover-mono text-[14px] font-semibold tracking-[0.14em] max-[959px]:text-[#241106]/95 max-[959px]:[text-shadow:0_1px_0_rgba(240,198,150,0.62),0_-0.8px_0.8px_rgba(4,1,0,0.95)] sm:text-[17px] sm:tracking-[0.16em]">
+      <div className="leather-deboss-meta relative z-10 flex items-center justify-between gap-2 pl-6 pt-0.5 font-cover-mono text-[14px] font-semibold tracking-[0.14em] max-[959px]:text-[#241106]/95 max-[959px]:[text-shadow:0_1px_0_rgba(244,204,158,0.68),0_-0.8px_0.8px_rgba(4,1,0,0.95)] sm:text-[17px] sm:tracking-[0.16em]">
         <span>MAJ STUDIO</span>
         <span>2026</span>
       </div>
@@ -97,14 +97,14 @@ export const FrontCoverPage = memo(function FrontCoverPage({
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center pl-4 text-center">
         <div className="relative inline-block">
           {/* Recessed bevel shadow & catchlight rim stamped directly into the hide */}
-          <h1 className="leather-deboss-title font-cover-display text-[50px] font-extrabold leading-[0.91] tracking-[0.025em] sm:text-[68px] xl:text-[74px]">
+          <h1 className="leather-deboss-title font-cover-display text-[44px] font-extrabold leading-[0.91] tracking-[0.025em] min-[400px]:text-[50px] sm:text-[68px] xl:text-[74px]">
             <span className="block whitespace-nowrap">MUHAMMAD ALI</span>
             <span className="block">JAYYAD</span>
           </h1>
           {/* Subtle top-to-bottom interior cavity shading so real leather grain breathes through */}
           <div
             aria-hidden="true"
-            className="leather-deboss-title-fill pointer-events-none absolute inset-0 select-none font-cover-display text-[50px] font-extrabold leading-[0.91] tracking-[0.025em] sm:text-[68px] xl:text-[74px]"
+            className="leather-deboss-title-fill pointer-events-none absolute inset-0 select-none font-cover-display text-[44px] font-extrabold leading-[0.91] tracking-[0.025em] min-[400px]:text-[50px] sm:text-[68px] xl:text-[74px]"
           >
             <span className="block whitespace-nowrap">MUHAMMAD ALI</span>
             <span className="block">JAYYAD</span>
@@ -114,16 +114,16 @@ export const FrontCoverPage = memo(function FrontCoverPage({
         {/* Pressed blind-tooled hairline rule */}
         <div
           aria-hidden="true"
-          className="mt-4 h-[2px] w-28 rounded-full bg-[#180B04]/72 shadow-[0_1px_0_rgba(212,158,108,0.28),0_-0.5px_0.5px_rgba(6,2,0,0.85)]"
+          className="mt-4 h-[2px] w-28 rounded-full bg-[#180B04]/72 shadow-[0_1px_0_rgba(212,158,108,0.28),0_-0.5px_0.5px_rgba(6,2,0,0.85)] max-[959px]:bg-[#180B04]/82 max-[959px]:shadow-[0_1px_0_rgba(242,198,148,0.52),0_-0.6px_0.6px_rgba(6,2,0,0.92)]"
         />
 
-        <p className="leather-deboss-sub mt-3.5 font-cover-serif text-[18px] font-semibold leading-snug tracking-[0.02em] max-[959px]:text-[#1f0d04]/90 sm:text-[23px]">
+        <p className="leather-deboss-sub mt-3.5 font-cover-serif text-[18px] font-semibold leading-snug tracking-[0.02em] max-[959px]:text-[#1e0c03]/95 sm:text-[23px]">
           {profile.title}
         </p>
       </div>
 
       {/* Quiet Bottom Blind-Debossed Colophon */}
-      <div className="leather-deboss-meta relative z-10 flex items-center justify-between gap-3 pl-6 pb-0.5 font-cover-mono text-[12px] font-semibold tracking-[0.11em] max-[959px]:text-[#241106]/95 max-[959px]:[text-shadow:0_1px_0_rgba(240,198,150,0.66),0_-0.8px_0.8px_rgba(4,1,0,0.96)] sm:text-[16px] sm:tracking-[0.14em]">
+      <div className="leather-deboss-meta relative z-10 flex items-center justify-between gap-3 pl-6 pb-0.5 font-cover-mono text-[12px] font-semibold tracking-[0.11em] max-[959px]:text-[#241106]/95 max-[959px]:[text-shadow:0_1px_0_rgba(244,204,158,0.68),0_-0.8px_0.8px_rgba(4,1,0,0.96)] sm:text-[16px] sm:tracking-[0.14em]">
         <span>{profile.journalSerial}</span>
         <span>{profile.issueSpan}</span>
       </div>
@@ -141,10 +141,10 @@ export const BackCoverPage = memo(function BackCoverPage({
   onRestart?: () => void;
 }) {
   return (
-    <div className="leather-cover relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[18px] rounded-r-[4px] border border-[#9E704B]/35 px-7 py-7 shadow-[inset_0_1px_1.5px_rgba(255,228,195,0.22),inset_4px_-4px_14px_rgba(16,8,4,0.62)] sm:px-9 sm:py-8">
+    <div className="leather-cover relative flex h-full w-full flex-col justify-between overflow-hidden rounded-l-[18px] rounded-r-[4px] border border-[#9E704B]/35 px-7 py-7 shadow-[inset_0_1px_1.5px_rgba(255,228,195,0.22),inset_4px_-4px_14px_rgba(16,8,4,0.62)] max-[959px]:rounded-[12px] max-[959px]:border-0 max-[959px]:px-6 max-[959px]:py-7 sm:px-9 sm:py-8">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-l from-[#24130A]/90 via-[#593520]/42 to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-l from-[#24130A]/90 via-[#593520]/42 to-transparent max-[959px]:from-[#24130A]/76 max-[959px]:via-[#593520]/28"
       />
       <div
         aria-hidden="true"
@@ -152,22 +152,22 @@ export const BackCoverPage = memo(function BackCoverPage({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-3 left-2.5 right-9 rounded-l-[12px] border border-r-0 border-dashed border-[#d9aa78]/16"
+        className="pointer-events-none absolute inset-y-3 left-2.5 right-9 rounded-l-[12px] border border-r-0 border-dashed border-[#d9aa78]/16 max-[959px]:inset-y-2.5 max-[959px]:left-2 max-[959px]:right-6 max-[959px]:rounded-[8px] max-[959px]:border-r"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-l-[18px] rounded-r-[4px] bg-[radial-gradient(ellipse_82%_76%_at_52%_46%,transparent_54%,rgba(16,7,3,0.3)_100%)]"
+        className="pointer-events-none absolute inset-0 rounded-l-[18px] rounded-r-[4px] bg-[radial-gradient(ellipse_82%_76%_at_52%_46%,transparent_54%,rgba(16,7,3,0.3)_100%)] max-[959px]:rounded-[12px]"
       />
 
       {/* Lamp-coupled tungsten left-edge rim sheen & unlit cool ambient falloff */}
       <div
         aria-hidden="true"
         data-testid="book-lamp-rim-back"
-        className="book-lamp-rim pointer-events-none absolute inset-0 z-[5] rounded-l-[18px] rounded-r-[4px]"
+        className="book-lamp-rim pointer-events-none absolute inset-0 z-[5] rounded-l-[18px] rounded-r-[4px] max-[959px]:rounded-[12px]"
       />
       <div
         aria-hidden="true"
-        className="book-lamp-off-dim pointer-events-none absolute inset-0 z-[6] rounded-l-[18px] rounded-r-[4px]"
+        className="book-lamp-off-dim pointer-events-none absolute inset-0 z-[6] rounded-l-[18px] rounded-r-[4px] max-[959px]:rounded-[12px]"
       />
 
       <div className="relative z-10 flex items-center justify-between pr-6 font-cover-mono text-[11px] tracking-[0.16em] text-[#E6CE9E]/85">

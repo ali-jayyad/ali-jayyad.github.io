@@ -10,9 +10,20 @@ import {
   stepPageTurnSpring,
 } from '../utils/bookPhysics';
 import {WorkbenchDustParticles} from './WorkbenchDustParticles';
-const DeskLamp3D = lazy(() =>
-  import('./DeskLamp3D').then((m) => ({default: m.DeskLamp3D})),
-);
+const DeskLamp3D = lazy(async () => {
+  try {
+    const mod = await import('./DeskLamp3D');
+    return {default: mod.DeskLamp3D};
+  } catch {
+    await new Promise((r) => window.setTimeout(r, 350));
+    try {
+      const mod = await import('./DeskLamp3D');
+      return {default: mod.DeskLamp3D};
+    } catch {
+      return {default: (() => null) as unknown as typeof import('./DeskLamp3D').DeskLamp3D};
+    }
+  }
+});
 import {
   computeCoverRect,
   DESKTOP_PHOTO_ASPECT,
@@ -68,13 +79,15 @@ interface FlapStripRefs {
 }
 
 const BOOK_THICKNESS_PX = 26;
+const COVER_BOARD_THICKNESS_PX = 6;
+const MOBILE_COVER_THICKNESS_PX = 5;
 const CLOSED_REST_Z = 4 - BOOK_THICKNESS_PX / 2;
 const CLOSED_HOVER_SCALE = 0.98;
 // Centered inside the cleared blue cutting-mat space on the 16:9 bentch3 workbench photo
 const MAT_BAY_ANCHOR_U = 0.5;
 const MAT_BAY_ANCHOR_V = 0.6;
 const SMOOTH_PAPER_STRIPS = 12;
-const MOBILE_PAPER_STRIPS = 8;
+const MOBILE_PAPER_STRIPS = 6;
 const FAST_RIFFLE_STRIPS = 6;
 const REST_SHEEN_TX = '-7.5%';
 const REST_SHEEN_TY = '-11.0%';
@@ -91,10 +104,12 @@ const MobileStackedSpread = memo(function MobileStackedSpread({
   left,
   right,
   pageKey,
+  staticLeaf = false,
 }: {
   left: ReactNode;
   right: ReactNode;
   pageKey: number;
+  staticLeaf?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
@@ -106,11 +121,25 @@ const MobileStackedSpread = memo(function MobileStackedSpread({
   }, []);
 
   useEffect(() => {
+    if (staticLeaf) return;
     const el = scrollRef.current;
     if (el) el.scrollTop = 0;
     const raf = requestAnimationFrame(updateScrollHint);
     return () => cancelAnimationFrame(raf);
-  }, [pageKey, updateScrollHint]);
+  }, [pageKey, staticLeaf, updateScrollHint]);
+
+  if (staticLeaf) {
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#F1ECE2]">
+        <div className="flex flex-col bg-[#F1ECE2]">
+          <div className="w-full shrink-0">{left}</div>
+          <div className="w-full shrink-0 border-t border-[#D3CCBC] shadow-[inset_0_10px_14px_-12px_rgba(32,22,12,0.28)]">
+            {right}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative h-full w-full">
@@ -1087,11 +1116,11 @@ export function Book3DStage({
         // Mobile single-page left-hinged 3D fold (both next & prev hinge along the left spine)
         const effProgress = session.direction === 'next' ? progress : 1 - progress;
         const arc = Math.sin(effProgress * Math.PI);
-        const mobileEdgeClearance = Math.min(1, effProgress * 14, (1 - effProgress) * 14);
+        const isMobileCoverBoard = session.fromPage === 0 || session.toPage === 0;
 
-        if (session.isRigidCover && mobileCoverRef.current) {
+        if (isMobileCoverBoard && mobileCoverRef.current) {
           const angle = -effProgress * 180;
-          const liftZ = 1.0 * mobileEdgeClearance + 7.5 * arc * arc;
+          const liftZ = 3.0 + 7.5 * arc * arc;
           mobileCoverRef.current.style.transform = `translate3d(0, 0, ${liftZ.toFixed(
             2,
           )}px) rotateY(${angle.toFixed(3)}deg)`;
@@ -1099,7 +1128,7 @@ export function Book3DStage({
             const cosineShade = (1 - Math.cos(effProgress * Math.PI)) * 0.5;
             mobileCoverShadeRef.current.style.opacity = (arc * (0.2 + 0.22 * cosineShade)).toFixed(3);
           }
-        } else if (!session.isRigidCover) {
+        } else if (!isMobileCoverBoard) {
           // Drive the curved paper strip ribbon as a single left-bound mobile leaf
           const curve = computeSmoothPaperCurve(
             effProgress,
@@ -1113,7 +1142,7 @@ export function Book3DStage({
             const bone = sRefs.bones[i];
             if (bone) {
               if (i === 0) {
-                bone.style.transform = `translate3d(0, 0, ${(1.0 * mobileEdgeClearance + curve.archLiftZ).toFixed(
+                bone.style.transform = `translate3d(0, 0, ${(2.2 + curve.archLiftZ).toFixed(
                   2,
                 )}px) rotateX(${curve.tiltDeg.toFixed(2)}deg) rotateY(${curve.rootAngle.toFixed(3)}deg)`;
               } else {
@@ -1137,7 +1166,7 @@ export function Book3DStage({
 
         if (mobileShadowRef.current) {
           mobileShadowRef.current.style.opacity = (arc * 0.64).toFixed(3);
-          mobileShadowRef.current.style.transform = `translateZ(1px) scaleX(${Math.max(
+          mobileShadowRef.current.style.transform = `translateZ(0.8px) scaleX(${Math.max(
             0.12,
             1 - effProgress * 0.88,
           ).toFixed(3)})`;
@@ -1538,7 +1567,14 @@ export function Book3DStage({
     if (!isClosed || !isDesktop) return;
 
     const handleWindowMove = (e: PointerEvent) => {
-      if (isTumblingRef.current || performance.now() < hoverArmedAtRef.current) return;
+      if (
+        isTumblingRef.current ||
+        dragMetaRef.current !== null ||
+        flipLiveRef.current !== null ||
+        performance.now() < hoverArmedAtRef.current
+      ) {
+        return;
+      }
 
       const rest = restPlacementRef.current;
       const cxRest = viewport.w / 2 + rest.shiftX;
@@ -1854,7 +1890,13 @@ export function Book3DStage({
       curr === 0 || toPage === 0 || curr === backCoverIdx || toPage === backCoverIdx;
     scheduleAfterFlapFold(() => {
       animateTo(
-        {direction, fromPage: curr, toPage, isRigidCover, stripCount: SMOOTH_PAPER_STRIPS},
+        {
+          direction,
+          fromPage: curr,
+          toPage,
+          isRigidCover,
+          stripCount: isDesktopRef.current ? SMOOTH_PAPER_STRIPS : MOBILE_PAPER_STRIPS,
+        },
         0,
         1,
         0.2,
@@ -1982,7 +2024,11 @@ export function Book3DStage({
           fromPage: curr,
           toPage: nextTo,
           isRigidCover,
-          stripCount: dist > 2 ? FAST_RIFFLE_STRIPS : SMOOTH_PAPER_STRIPS,
+          stripCount: !isDesktopRef.current
+            ? MOBILE_PAPER_STRIPS
+            : dist > 2
+              ? FAST_RIFFLE_STRIPS
+              : SMOOTH_PAPER_STRIPS,
         },
         0,
         1,
@@ -2017,11 +2063,6 @@ export function Book3DStage({
     if (isDesktop && flapPreClosingRef.current) return;
     if (flipLiveRef.current && !flipLiveRef.current.isDragging) return;
     if (isInteractiveTarget(e.target)) return;
-
-    // Grab & rotate on closed cover remains disabled
-    if (isClosed && isDesktop) {
-      return;
-    }
 
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -2084,6 +2125,12 @@ export function Book3DStage({
       if (Math.abs(dy) > Math.abs(dx) * verticalRatio) {
         dragMetaRef.current = null;
         return;
+      }
+      if (isDesktop && isClosed) {
+        // Only start opening drag in the valid direction (left on front cover, right on back cover)
+        if (pageIndex === 0 && dx >= 0) return;
+        if (pageIndex === backCoverIdx && dx <= 0) return;
+        resetHoverImmediate();
       }
       if (!isDesktop) {
         const swipeDir = dx < 0 ? 'right' : 'left';
@@ -2328,12 +2375,13 @@ export function Book3DStage({
   }, [flipSession, renderLeft, renderRight, rightFlapPageIndex, wrapRightWithFoldedFlap]);
 
   const renderMobileSinglePage = useCallback(
-    (idx: number) => {
+    (idx: number, staticLeaf = false) => {
       if (idx === 0) return renderRight(0);
       if (idx === backCoverIdx) return renderLeft(backCoverIdx);
       return (
         <MobileStackedSpread
           pageKey={idx}
+          staticLeaf={staticLeaf}
           left={renderLeft(idx)}
           right={renderRight(idx)}
         />
@@ -2354,11 +2402,11 @@ export function Book3DStage({
     : null;
 
   const mobileUnderlayContent = useMemo(
-    () => renderMobileSinglePage(mobileUnderlayIdx),
+    () => renderMobileSinglePage(mobileUnderlayIdx, false),
     [mobileUnderlayIdx, renderMobileSinglePage],
   );
   const mobileLeafContent = useMemo(
-    () => (mobileLeafIdx !== null ? renderMobileSinglePage(mobileLeafIdx) : null),
+    () => (mobileLeafIdx !== null ? renderMobileSinglePage(mobileLeafIdx, true) : null),
     [mobileLeafIdx, renderMobileSinglePage],
   );
   const mobileReversePaper = useMemo(
@@ -2409,10 +2457,12 @@ export function Book3DStage({
         : 0;
   const stageShiftY = !isDesktop ? 0 : stageIsOnTable ? restPlacement.shiftY : 0;
   const scrimActive = !isClosed || closedHovered;
-  const effectiveLampOn = resolveEffectiveLampOn({
-    userLampOn: lampOn,
-    isBookResting: stageIsOnTable,
-  });
+  const effectiveLampOn = isDesktop
+    ? resolveEffectiveLampOn({
+        userLampOn: lampOn,
+        isBookResting: stageIsOnTable,
+      })
+    : true;
 
   return (
     <div
@@ -2575,17 +2625,26 @@ export function Book3DStage({
         }}
         style={
           {
-            perspective: isDesktop ? '1950px' : flipSession ? '1400px' : undefined,
+            perspective: isDesktop ? '1950px' : undefined,
             width: isDesktop ? `${bookWidthPx}px` : '100%',
-            transform: isDesktop || flipSession
+            transform: isDesktop
               ? `translate3d(${stageShiftX.toFixed(1)}px, ${stageShiftY.toFixed(1)}px, 0px) scale(${stageScale.toFixed(4)})`
               : undefined,
-            transition: reducedMotion
-              ? 'none'
-              : 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1)',
-            willChange: isDesktop || flipSession ? 'transform' : undefined,
+            transition: isDesktop && !reducedMotion
+              ? 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1)'
+              : 'none',
+            willChange: isDesktop ? 'transform' : undefined,
             '--sheen-tx': REST_SHEEN_TX,
             '--sheen-ty': REST_SHEEN_TY,
+            ...(!isDesktop
+              ? {
+                  '--book-lamp-angle': '114deg',
+                  '--book-lamp-rim': '0.65',
+                  '--book-lamp-spot-x': '42%',
+                  '--book-lamp-spot-y': '36%',
+                  '--book-lamp-spot': '0.58',
+                }
+              : {}),
           } as React.CSSProperties
         }
         className={`relative z-10 mx-auto select-none${flipSession ? ' is-flipping' : ''}`}
@@ -2606,6 +2665,7 @@ export function Book3DStage({
               <>
                 {/* Grounded elongated directional cast shadow (matches photo's upper-left key light) */}
                 <div
+                  key="closed-cast"
                   ref={closedShadowRef}
                   aria-hidden="true"
                   style={{
@@ -2625,6 +2685,7 @@ export function Book3DStage({
 
                 {/* Tight Ambient-Occlusion Contact Shadow kept outside rotated closedBookRef so it never overlaps the Back Cover */}
                 <div
+                  key="closed-ao"
                   ref={closedAoRef}
                   aria-hidden="true"
                   style={{
@@ -2642,6 +2703,7 @@ export function Book3DStage({
                 />
 
                 <div
+                  key="closed-book"
                   ref={closedBookRef}
                   data-testid="closed-book-3d"
                   style={{
@@ -2802,6 +2864,7 @@ export function Book3DStage({
               /* ================= OPEN JOURNAL SPREAD WITH SMOOTH CURVED PAGE FLIP ================= */
               <>
                 <div
+                  key="open-cast"
                   ref={deskShadowRef}
                   aria-hidden="true"
                   style={{
@@ -2813,12 +2876,15 @@ export function Book3DStage({
                   className="desk-cast-shadow pointer-events-none absolute -inset-y-5 rounded-[36px]"
                 />
 
-                {/* Colored physical section tabs along left/right fore-edges (hidden while flap covers right edge) */}
+                {/* Colored physical section tabs along left/right fore-edges (hidden during rigid cover swing & while flap covers right edge) */}
                 {onJumpToPage ? (
                   <nav
+                    key="open-tabs"
                     aria-label="Journal section tabs"
+                    aria-hidden={flipSession?.isRigidCover ? true : undefined}
                     data-testid="book-section-tabs"
-                    className="pointer-events-none absolute inset-0 z-[4] hidden min-[960px]:block"
+                    style={{opacity: flipSession?.isRigidCover ? 0 : 1}}
+                    className="pointer-events-none absolute inset-0 z-[4] hidden transition-opacity duration-200 min-[960px]:block"
                   >
                     {sectionTabs.map((tab) => {
                       const hideForFlap = tab.side === 'right' && isFlapTarget && flapExpandedNow;
@@ -2843,7 +2909,9 @@ export function Book3DStage({
                               ? {left: '-26px', transformOrigin: 'right center'}
                               : {right: '-26px', transformOrigin: 'left center'}),
                           }}
-                          className={`pointer-events-auto absolute flex h-[78px] w-[28px] cursor-pointer items-center justify-center border border-[#241810]/25 font-cover-mono text-[9px] font-bold tracking-[0.16em] shadow-[0_3px_10px_rgba(4,6,6,0.42)] transition-transform duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#E3C48E] ${
+                          className={`${
+                            flipSession?.isRigidCover ? 'pointer-events-none' : 'pointer-events-auto'
+                          } absolute flex h-[78px] w-[28px] cursor-pointer items-center justify-center border border-[#241810]/25 font-cover-mono text-[9px] font-bold tracking-[0.16em] shadow-[0_3px_10px_rgba(4,6,6,0.42)] transition-transform duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#E3C48E] ${
                             isLeft
                               ? 'rounded-l-[7px] border-r-0 [writing-mode:vertical-rl] rotate-180 hover:-translate-x-[3px]'
                               : 'rounded-r-[7px] border-l-0 [writing-mode:vertical-rl] hover:translate-x-[3px]'
@@ -2863,6 +2931,7 @@ export function Book3DStage({
                 ) : null}
 
                 <div
+                  key="open-spread"
                   style={{width: `${bookWidthPx}px`, height: `${bookHeightPx}px`}}
                   className="relative grid grid-cols-2 grid-rows-[minmax(0,1fr)] preserve-3d"
                 >
@@ -3015,7 +3084,10 @@ export function Book3DStage({
                       className="pointer-events-none absolute z-30 preserve-3d"
                     >
                       <div
-                        style={{contain: 'layout paint style'}}
+                        style={{
+                          transform: `translateZ(${COVER_BOARD_THICKNESS_PX / 2}px)`,
+                          contain: 'layout paint style',
+                        }}
                         className={`backface-hidden absolute inset-0 overflow-hidden shadow-[0_16px_34px_rgba(16,32,52,0.34)] ${
                           flipSession.fromPage === 0 || flipSession.fromPage === backCoverIdx
                             ? flipSession.direction === 'next'
@@ -3060,7 +3132,10 @@ export function Book3DStage({
                         />
                       </div>
                       <div
-                        style={{transform: 'rotateY(180deg)', contain: 'layout paint style'}}
+                        style={{
+                          transform: `translateZ(${-COVER_BOARD_THICKNESS_PX / 2}px) rotateY(180deg)`,
+                          contain: 'layout paint style',
+                        }}
                         className={`backface-hidden absolute inset-0 overflow-hidden shadow-[0_16px_34px_rgba(16,32,52,0.34)] ${
                           flipSession.toPage === 0 || flipSession.toPage === backCoverIdx
                             ? flipSession.direction === 'next'
@@ -3071,7 +3146,15 @@ export function Book3DStage({
                               : 'rounded-r-[20px] border-[5px] border-l-0 border-[#3E2517] bg-[#3E2517]'
                         }`}
                       >
-                        <div className="relative h-full w-full overflow-hidden">
+                        <div
+                          className={`relative h-full w-full overflow-hidden ${
+                            flipSession.toPage > 0 && flipSession.toPage < backCoverIdx
+                              ? flipSession.direction === 'next'
+                                ? 'rounded-l-[15px]'
+                                : 'rounded-r-[15px]'
+                              : ''
+                          }`}
+                        >
                           {flipBackContent}
                           {flipSession.toPage > 0 && flipSession.toPage < backCoverIdx ? (
                             flipSession.direction === 'next' ? (
@@ -3104,6 +3187,66 @@ export function Book3DStage({
                           className="pointer-events-none absolute inset-0 bg-gradient-to-l from-transparent via-white/38 to-transparent"
                         />
                       </div>
+
+                      {/* Solid burnished leather fore-edge slab giving real hardcover board thickness while swinging */}
+                      <div
+                        aria-hidden="true"
+                        data-testid="cover-board-edge"
+                        style={
+                          flipSession.direction === 'next'
+                            ? {
+                                right: 0,
+                                top: '10px',
+                                bottom: '10px',
+                                width: `${COVER_BOARD_THICKNESS_PX}px`,
+                                transformOrigin: 'right center',
+                                transform: `translateZ(${-COVER_BOARD_THICKNESS_PX / 2}px) rotateY(90deg)`,
+                                background:
+                                  'linear-gradient(90deg, #27150b 0%, #633d25 28%, #825335 50%, #4d2e1b 78%, #1e1008 100%)',
+                              }
+                            : {
+                                left: 0,
+                                top: '10px',
+                                bottom: '10px',
+                                width: `${COVER_BOARD_THICKNESS_PX}px`,
+                                transformOrigin: 'left center',
+                                transform: `translateZ(${-COVER_BOARD_THICKNESS_PX / 2}px) rotateY(-90deg)`,
+                                background:
+                                  'linear-gradient(90deg, #1e1008 0%, #4d2e1b 22%, #825335 50%, #633d25 72%, #27150b 100%)',
+                              }
+                        }
+                        className="pointer-events-none absolute border-y border-[#9a6b49]/35"
+                      />
+                      {/* Top horizontal burnished leather board edge */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          top: 0,
+                          left: flipSession.direction === 'next' ? '2px' : '10px',
+                          right: flipSession.direction === 'next' ? '10px' : '2px',
+                          height: `${COVER_BOARD_THICKNESS_PX}px`,
+                          transformOrigin: 'top center',
+                          transform: `translateZ(${-COVER_BOARD_THICKNESS_PX / 2}px) rotateX(90deg)`,
+                          background:
+                            'linear-gradient(180deg, #1f1008 0%, #5c3822 45%, #7c5033 60%, #2a170c 100%)',
+                        }}
+                        className="pointer-events-none absolute"
+                      />
+                      {/* Bottom horizontal burnished leather board edge */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          bottom: 0,
+                          left: flipSession.direction === 'next' ? '2px' : '10px',
+                          right: flipSession.direction === 'next' ? '10px' : '2px',
+                          height: `${COVER_BOARD_THICKNESS_PX}px`,
+                          transformOrigin: 'bottom center',
+                          transform: `translateZ(${-COVER_BOARD_THICKNESS_PX / 2}px) rotateX(-90deg)`,
+                          background:
+                            'linear-gradient(0deg, #1a0d06 0%, #4d2d1a 48%, #6d442a 65%, #231209 100%)',
+                        }}
+                        className="pointer-events-none absolute"
+                      />
                     </div>
                   ) : null}
 
@@ -3249,25 +3392,42 @@ export function Book3DStage({
             style={{
               width: `${mobileWidthPx}px`,
               height: `${mobileHeightPx}px`,
-              perspective: flipSession ? '1250px' : undefined,
+              perspective: '1250px',
               touchAction: 'pan-y',
             }}
-            className={`leather-cover relative mx-auto -mt-3 rounded-[18px] border-[4px] border-[#3E2517] shadow-[0_24px_56px_rgba(2,8,7,0.72),0_4px_12px_rgba(0,0,0,0.45)] ${
-              flipSession ? 'preserve-3d' : ''
+            className={`preserve-3d relative mx-auto -mt-3 rounded-[18px] border-[4px] border-[#3E2517] shadow-[0_24px_56px_rgba(2,8,7,0.72),0_4px_12px_rgba(0,0,0,0.45)] ${
+              mobileUnderlayIdx === 0 || mobileUnderlayIdx === backCoverIdx
+                ? 'bg-[#3E2517]'
+                : 'bg-[#F1ECE2]'
             }`}
           >
-            {/* Subtle left binding crease & spine depth */}
+            {/* Solid backing plane in 3D space so outer shell never bleeds through underlay */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-1.5 left-0 z-10 w-3 bg-gradient-to-r from-[#24130A]/38 via-[#24130A]/10 to-transparent rounded-l-[12px]"
+              style={{transform: 'translate3d(0, 0, -0.5px)'}}
+              className={`pointer-events-none absolute inset-0 rounded-[13px] ${
+                mobileUnderlayIdx === 0 || mobileUnderlayIdx === backCoverIdx
+                  ? 'bg-[#3E2517]'
+                  : 'bg-[#F1ECE2]'
+              }`}
             />
 
             {/* Flat base page revealed beneath the folding leaf (or current stationary page) */}
             <div
-              style={flipSession ? {contain: 'layout paint style'} : undefined}
-              className="relative h-full w-full overflow-hidden rounded-[13px] bg-[#F1EDE4]"
+              style={{transform: 'translate3d(0, 0, 0px)'}}
+              className={`relative h-full w-full overflow-hidden rounded-[13px] ${
+                mobileUnderlayIdx === 0 || mobileUnderlayIdx === backCoverIdx
+                  ? 'bg-[#3E2517]'
+                  : 'bg-[#F1ECE2]'
+              }`}
             >
               {mobileUnderlayContent}
+
+              {/* Subtle left binding crease & spine depth */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-3 bg-gradient-to-r from-[#24130A]/30 via-[#24130A]/8 to-transparent"
+              />
 
               {/* Subtle right-edge curl shadow inviting swipe/grab on interior pages */}
               {!flipSession && pageIndex > 0 && pageIndex < backCoverIdx ? (
@@ -3285,7 +3445,7 @@ export function Book3DStage({
                   style={{
                     opacity: 0,
                     transformOrigin: 'left center',
-                    transform: 'translateZ(1px) scaleX(1)',
+                    transform: 'translateZ(0.8px) scaleX(1)',
                     willChange: 'transform, opacity',
                   }}
                   className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-r from-black/58 via-black/22 to-transparent"
@@ -3293,8 +3453,8 @@ export function Book3DStage({
               ) : null}
             </div>
 
-            {/* Active 3D folding leaf (rigid leather cover for covers, 6-strip curved paper fold for interior pages) */}
-            {flipSession && flipSession.isRigidCover ? (
+            {/* Active 3D folding leaf (rigid leather cover for Front Cover, 6-strip curved paper fold for interior/Back Cover pages) */}
+            {flipSession && (flipSession.fromPage === 0 || flipSession.toPage === 0) ? (
               <div
                 ref={mobileCoverRef}
                 style={{
@@ -3312,7 +3472,10 @@ export function Book3DStage({
                 className="pointer-events-none absolute z-30 preserve-3d"
               >
                 <div
-                  style={{contain: 'layout paint style'}}
+                  style={{
+                    transform: `translateZ(${MOBILE_COVER_THICKNESS_PX / 2}px)`,
+                    contain: 'layout paint style',
+                  }}
                   className="backface-hidden absolute inset-0 overflow-hidden rounded-[13px] shadow-[0_14px_30px_rgba(6,12,10,0.45)]"
                 >
                   {mobileLeafContent}
@@ -3323,13 +3486,58 @@ export function Book3DStage({
                   />
                 </div>
                 <div
-                  style={{transform: 'rotateY(180deg)', contain: 'layout paint style'}}
-                  className="backface-hidden leather-cover absolute inset-0 overflow-hidden rounded-[13px] border border-[#9E704B]/30 shadow-[0_14px_30px_rgba(6,12,10,0.45)]"
+                  style={{
+                    transform: `translateZ(${-MOBILE_COVER_THICKNESS_PX / 2}px) rotateY(180deg)`,
+                    contain: 'layout paint style',
+                  }}
+                  className="backface-hidden paper-grain-cream absolute inset-0 overflow-hidden rounded-[13px] border-[4px] border-[#3E2517] shadow-[0_14px_30px_rgba(6,12,10,0.45)]"
+                />
+                <div
+                  aria-hidden="true"
+                  style={{
+                    right: 0,
+                    top: '9px',
+                    bottom: '9px',
+                    width: `${MOBILE_COVER_THICKNESS_PX}px`,
+                    transformOrigin: 'right center',
+                    transform: `translateZ(${-MOBILE_COVER_THICKNESS_PX / 2}px) rotateY(90deg)`,
+                    background:
+                      'linear-gradient(90deg, #27150b 0%, #6b4228 38%, #825335 55%, #3a2113 100%)',
+                  }}
+                  className="pointer-events-none absolute"
+                />
+                <div
+                  aria-hidden="true"
+                  style={{
+                    top: 0,
+                    left: '2px',
+                    right: '9px',
+                    height: `${MOBILE_COVER_THICKNESS_PX}px`,
+                    transformOrigin: 'top center',
+                    transform: `translateZ(${-MOBILE_COVER_THICKNESS_PX / 2}px) rotateX(90deg)`,
+                    background:
+                      'linear-gradient(180deg, #1f1008 0%, #633d25 50%, #2a170c 100%)',
+                  }}
+                  className="pointer-events-none absolute"
+                />
+                <div
+                  aria-hidden="true"
+                  style={{
+                    bottom: 0,
+                    left: '2px',
+                    right: '9px',
+                    height: `${MOBILE_COVER_THICKNESS_PX}px`,
+                    transformOrigin: 'bottom center',
+                    transform: `translateZ(${-MOBILE_COVER_THICKNESS_PX / 2}px) rotateX(-90deg)`,
+                    background:
+                      'linear-gradient(0deg, #1a0d06 0%, #5c3822 50%, #231209 100%)',
+                  }}
+                  className="pointer-events-none absolute"
                 />
               </div>
             ) : null}
 
-            {flipSession && !flipSession.isRigidCover ? (
+            {flipSession && flipSession.fromPage !== 0 && flipSession.toPage !== 0 ? (
               <div
                 style={{
                   left: 0,

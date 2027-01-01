@@ -153,7 +153,7 @@ export function IntroLeftPage({data}: {data: JournalData}) {
               />
 
               {/* Hand-tilted matte archival photo print */}
-              <div className="spread-reveal-item relative -rotate-[2.8deg] rounded-[2px] bg-[#FAF6EC] p-[6px] pb-[8px] shadow-[0_3px_10px_rgba(24,18,12,0.2),0_1px_2px_rgba(24,18,12,0.14),inset_0_0_0_1px_rgba(44,34,22,0.12)] transition-transform duration-300 ease-out hover:-rotate-[1.6deg]">
+              <div className="relative -rotate-[2.8deg] rounded-[2px] bg-[#FAF6EC] p-[6px] pb-[8px] shadow-[0_3px_10px_rgba(24,18,12,0.2),0_1px_2px_rgba(24,18,12,0.14),inset_0_0_0_1px_rgba(44,34,22,0.12)] transition-transform duration-300 ease-out hover:-rotate-[1.6deg]">
                 <div className="relative isolate h-44 w-full overflow-hidden bg-[#2E2A26] sm:h-52 xl:h-64">
                   {!imgErr && profile.portraitUrl ? (
                     <img
@@ -293,11 +293,9 @@ export function IntroRightPage({
             <div
               key={st.code}
               style={{
-                '--stamp-rot': `${st.rot}deg`,
-                '--stamp-moffset': `${st.mOffset}px`,
-                animationDelay: `${60 + idx * 24}ms`,
-              } as React.CSSProperties}
-              className="spread-reveal-stamp-mobile relative flex h-[78px] w-[78px] flex-col items-center justify-center p-1 text-center"
+                transform: `translateY(${st.mOffset}px) rotate(${st.rot}deg)`,
+              }}
+              className="relative flex h-[78px] w-[78px] flex-col items-center justify-center p-1 text-center"
             >
               <HandDrawnStampRing ring={st.ring} index={idx} />
               <span
@@ -337,10 +335,9 @@ export function IntroRightPage({
               style={{
                 left: `${st.x}%`,
                 top: `${st.y}%`,
-                '--stamp-rot': `${st.rot}deg`,
-                animationDelay: `${60 + idx * 24}ms`,
-              } as React.CSSProperties}
-              className="spread-reveal-stamp-desktop absolute flex h-[64px] w-[64px] flex-col items-center justify-center p-1 text-center xl:h-[82px] xl:w-[82px]"
+                transform: `translate(-50%, -50%) rotate(${st.rot}deg)`,
+              }}
+              className="absolute flex h-[64px] w-[64px] flex-col items-center justify-center p-1 text-center xl:h-[82px] xl:w-[82px]"
             >
               <HandDrawnStampRing ring={st.ring} index={idx} />
               <span

@@ -142,6 +142,41 @@ body {
     0 -0.7px 0.7px rgba(5, 2, 0, 0.85);
 }
 
+@media (max-width: 959px) {
+  .leather-cover {
+    background-color: #563522;
+    background-image:
+      radial-gradient(circle at 30% 22%, rgba(242, 186, 132, 0.28) 0%, transparent 60%),
+      radial-gradient(circle at 86% 88%, rgba(20, 10, 5, 0.34) 0%, transparent 68%),
+      linear-gradient(180deg, rgba(146, 94, 58, 0.22) 0%, rgba(56, 31, 18, 0.16) 100%),
+      url('./assets/images/leather_cover_texture.webp');
+  }
+
+  .leather-deboss-title {
+    color: rgba(20, 9, 4, 0.82);
+    text-shadow:
+      0 1.2px 0 rgba(242, 194, 146, 0.56),
+      0 2px 2px rgba(188, 130, 84, 0.26),
+      0 -1px 1px rgba(4, 1, 0, 0.94),
+      0 0 3px rgba(10, 4, 1, 0.42);
+  }
+
+  .leather-deboss-sub {
+    color: rgba(24, 11, 4, 0.88);
+    text-shadow:
+      0 1px 0 rgba(244, 200, 152, 0.58),
+      0 -0.8px 0.8px rgba(5, 2, 0, 0.92),
+      0 0 2px rgba(12, 5, 2, 0.34);
+  }
+
+  .leather-deboss-meta {
+    color: rgba(28, 13, 5, 0.9);
+    text-shadow:
+      0 1px 0 rgba(244, 202, 154, 0.62),
+      0 -0.8px 0.8px rgba(5, 2, 0, 0.94);
+  }
+}
+
 /* Archival handmade cotton-rag paper fiber, pulp mottling, laid wire/chain lines & warm patina */
 .paper-grain-cream {
   background-color: #f1ece2;
@@ -392,6 +427,16 @@ body {
 
 [data-testid="book-3d-stage"][data-lamp-on="false"] .book-lamp-off-dim {
   opacity: 1;
+}
+
+@media (max-width: 959px) {
+  [data-testid="book-3d-stage"] .book-lamp-off-dim {
+    opacity: 0 !important;
+  }
+
+  [data-testid="book-3d-stage"][data-lamp-on="true"] .book-lamp-rim {
+    opacity: 0.58;
+  }
 }
 
 [data-testid="book-3d-stage"][data-lamp-flickering="true"] .desk-closed-ao,
@@ -1125,59 +1170,6 @@ body {
   overscroll-behavior-y: contain;
 }
 
-/* Subtle ink/stamp settle-in reveal on Intro and Skills spreads (never active mid-flip) */
-@keyframes spread-reveal-up {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes spread-stamp-pop {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(var(--stamp-rot, 0deg)) scale(0.88);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--stamp-rot, 0deg)) scale(1);
-  }
-}
-
-@keyframes spread-stamp-pop-mobile {
-  from {
-    opacity: 0;
-    transform: translateY(var(--stamp-moffset, 0px)) rotate(var(--stamp-rot, 0deg)) scale(0.88);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(var(--stamp-moffset, 0px)) rotate(var(--stamp-rot, 0deg)) scale(1);
-  }
-}
-
-.spread-reveal-item {
-  animation: spread-reveal-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.spread-reveal-stamp-desktop {
-  animation: spread-stamp-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.spread-reveal-stamp-mobile {
-  animation: spread-stamp-pop-mobile 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.is-flipping .spread-reveal-item,
-.is-flipping .spread-reveal-stamp-desktop,
-.is-flipping .spread-reveal-stamp-mobile {
-  animation: none !important;
-  opacity: 1 !important;
-}
-
 /* Smooth Full Tech Sheet modal open, close, and project-switch motion */
 @keyframes lightbox-fade-in {
   from {
@@ -1266,9 +1258,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spread-reveal-item,
-  .spread-reveal-stamp-desktop,
-  .spread-reveal-stamp-mobile,
   .lightbox-backdrop-in,
   .lightbox-backdrop-out,
   .lightbox-sheet-in,

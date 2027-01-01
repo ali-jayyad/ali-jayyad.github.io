@@ -13,7 +13,7 @@ export function SkillsLeftPage({data}: {data: JournalData}) {
             <span className="font-semibold">SKILLS &amp; BENCH STAMPS</span>
           </div>
 
-          <div className="spread-reveal-item mt-4 shrink-0 xl:mt-5" style={{animationDelay: '40ms'}}>
+          <div className="mt-4 shrink-0 xl:mt-5">
             <span className="block font-display-condensed text-[5.4rem] font-extrabold leading-[0.82] tracking-tight text-[#1D1E1C] sm:text-[6.6rem] xl:text-[7.2rem]">
               {data.projects.length}
             </span>
@@ -24,12 +24,8 @@ export function SkillsLeftPage({data}: {data: JournalData}) {
         </div>
 
         <div className="mt-4 border-t-2 border-[#1D1E1C] pt-3.5 grid grid-cols-2 gap-x-4 gap-y-3 xl:mt-5 xl:pt-4 xl:gap-y-4">
-          {data.skillGroups.map((grp, idx) => (
-            <div
-              key={grp.id}
-              className="spread-reveal-item"
-              style={{animationDelay: `${90 + idx * 35}ms`}}
-            >
+          {data.skillGroups.map((grp) => (
+            <div key={grp.id}>
               <span className="block font-mono-tech text-[14px] font-bold uppercase tracking-wide text-[#1D1E1C] xl:text-[15.5px]">
                 {grp.title}
               </span>
@@ -60,10 +56,7 @@ export function SkillsRightPage({
   return (
     <div className="paper-grain-cream relative flex h-full w-full flex-col overflow-hidden p-4 text-[#1D1E1C] sm:p-5">
       {/* Responsive 3x3 sticky-note grid on phones/portrait tablets; organic collage on desktop lg+ */}
-      <div
-        className="spread-reveal-item relative grid flex-1 grid-cols-3 place-items-center gap-x-2 gap-y-3 py-1.5 sm:gap-x-3 sm:gap-y-3.5 lg:block lg:min-h-[252px] lg:overflow-hidden lg:py-0"
-        style={{animationDelay: '75ms'}}
-      >
+      <div className="relative grid flex-1 grid-cols-3 place-items-center gap-x-2 gap-y-3 py-1.5 sm:gap-x-3 sm:gap-y-3.5 lg:block lg:min-h-[252px] lg:overflow-hidden lg:py-0">
         {data.seals.map((seal) => (
           <EngineeringSticker
             key={seal.id}
