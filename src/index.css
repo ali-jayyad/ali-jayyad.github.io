@@ -1,0 +1,1300 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Kalam", "Patrick Hand", cursive;
+  --font-serif: "Patrick Hand", "Kalam", cursive;
+  --font-mono: "Patrick Hand", "Kalam", cursive;
+  --font-hand: "Kalam", "Patrick Hand", cursive;
+}
+
+:root {
+  --mat-blue: #093935;
+  --mat-blue-deep: #052320;
+  --paper-cream: #f2efe8;
+  --leather-brown: #462a1a;
+  --leather-brown-deep: #2e1a0f;
+  --ink-black: #1d1e1c;
+  --ink-cobalt: #3c53e6;
+  --ink-coral: #e76565;
+  --ink-gold: #e9c44b;
+}
+
+html,
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-serif);
+  background-color: var(--mat-blue);
+  overflow-x: hidden;
+}
+
+.font-display-condensed {
+  font-family: var(--font-display);
+  letter-spacing: 0em;
+}
+
+.font-serif-book {
+  font-family: var(--font-serif);
+  letter-spacing: 0.015em;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.font-handwriting {
+  font-family: var(--font-hand);
+  letter-spacing: 0.005em;
+}
+
+.font-cover-display {
+  font-family: "Barlow Condensed", sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.font-cover-serif {
+  font-family: "Source Serif 4", Georgia, serif;
+}
+
+.font-cover-mono {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deep walnut-oak & pine-emerald cutting-mat fallback surface */
+.cutting-mat-bg {
+  background-color: #4a2a12;
+  background-image:
+    radial-gradient(ellipse 80% 72% at 50% 48%, rgba(9, 57, 53, 0.42) 0%, rgba(5, 35, 32, 0.34) 56%, rgba(16, 8, 3, 0.56) 100%),
+    linear-gradient(180deg, #59351a 0%, #492913 54%, #381e0c 100%);
+}
+
+/* Photorealistic warm saddle-espresso full-grain brown leather cover */
+.leather-cover {
+  background-color: #462a1a;
+  background-image:
+    radial-gradient(circle at 26% 18%, rgba(214, 152, 98, 0.22) 0%, transparent 56%),
+    radial-gradient(circle at 84% 86%, rgba(16, 8, 4, 0.46) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(104, 62, 34, 0.16) 0%, rgba(44, 24, 13, 0.28) 100%),
+    url('./assets/images/leather_cover_texture.webp');
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Rounded ribbed espresso-brown leather spine surface */
+.leather-spine {
+  background-color: #362013;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(16, 8, 4, 0.72) 0%,
+      rgba(196, 138, 92, 0.22) 28%,
+      rgba(86, 50, 28, 0.24) 56%,
+      rgba(12, 6, 3, 0.78) 100%
+    ),
+    url('./assets/images/leather_cover_texture.webp');
+  background-size: 100% 100%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Realistic heat-pressed blind-debossed leather lettering (deep burnished trough + natural lower rim catchlight) */
+.leather-deboss-title {
+  color: rgba(24, 11, 5, 0.78);
+  text-shadow:
+    0 1px 0 rgba(224, 172, 122, 0.42),
+    0 1.8px 1.2px rgba(172, 116, 72, 0.2),
+    0 -1px 1px rgba(4, 1, 0, 0.94),
+    -0.5px -0.5px 0 rgba(8, 3, 1, 0.76),
+    0 0 3px rgba(10, 4, 1, 0.4);
+}
+
+.leather-deboss-title-fill {
+  background-image: linear-gradient(
+    180deg,
+    rgba(10, 4, 1, 0.9) 0%,
+    rgba(28, 13, 6, 0.72) 52%,
+    rgba(62, 31, 15, 0.56) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.leather-deboss-sub {
+  color: rgba(32, 15, 6, 0.76);
+  text-shadow:
+    0 0.9px 0 rgba(224, 172, 122, 0.38),
+    0 -0.8px 0.8px rgba(5, 2, 0, 0.88),
+    0 0 1.5px rgba(12, 5, 2, 0.32);
+}
+
+.leather-deboss-meta {
+  color: rgba(36, 17, 7, 0.78);
+  text-shadow:
+    0 0.8px 0 rgba(226, 176, 126, 0.36),
+    0 -0.7px 0.7px rgba(5, 2, 0, 0.85);
+}
+
+/* Archival handmade cotton-rag paper fiber, pulp mottling, laid wire/chain lines & warm patina */
+.paper-grain-cream {
+  background-color: #f1ece2;
+  background-image:
+    radial-gradient(ellipse 92% 88% at 50% 48%, rgba(255, 253, 246, 0.24) 0%, transparent 62%, rgba(118, 99, 72, 0.14) 100%),
+    linear-gradient(180deg, rgba(255, 252, 244, 0.1) 0%, transparent 14%, transparent 86%, rgba(116, 96, 68, 0.08) 100%),
+    url('./assets/images/grain_cream_fine.webp'),
+    url('./assets/images/grain_cream_mottle.webp'),
+    repeating-linear-gradient(
+      0deg,
+      rgba(104, 88, 64, 0.042) 0px,
+      rgba(104, 88, 64, 0.042) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(104, 88, 64, 0.028) 0px,
+      rgba(104, 88, 64, 0.028) 1px,
+      transparent 1px,
+      transparent 36px
+    );
+  background-size: 100% 100%, 100% 100%, 256px 256px, 320px 320px, 100% 100%, 100% 100%;
+}
+
+.paper-grain-insert {
+  background-color: #3dbb6f;
+  background-image:
+    radial-gradient(ellipse 88% 82% at 52% 48%, rgba(255, 255, 255, 0.09) 0%, transparent 58%, rgba(7, 48, 22, 0.28) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 15%, transparent 85%, rgba(8, 42, 20, 0.11) 100%),
+    url('./assets/images/grain_insert_fine.webp'),
+    url('./assets/images/grain_insert_mottle.webp'),
+    repeating-linear-gradient(
+      0deg,
+      rgba(8, 38, 18, 0.042) 0px,
+      rgba(8, 38, 18, 0.042) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.028) 0px,
+      rgba(255, 255, 255, 0.028) 1px,
+      transparent 1px,
+      transparent 36px
+    );
+  background-size: 100% 100%, 100% 100%, 256px 256px, 320px 320px, 100% 100%, 100% 100%;
+}
+
+/* Same matte #3dbb6f cardstock tone & laid tooth without per-strip SVG turbulence during 3D curve animation */
+.paper-grain-insert-fast {
+  background-color: #3dbb6f;
+  background-image:
+    radial-gradient(ellipse 88% 82% at 52% 48%, rgba(255, 255, 255, 0.09) 0%, transparent 58%, rgba(7, 48, 22, 0.28) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(8, 38, 18, 0.042) 0px,
+      rgba(8, 38, 18, 0.042) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.028) 0px,
+      rgba(255, 255, 255, 0.028) 1px,
+      transparent 1px,
+      transparent 36px
+    );
+}
+
+.paper-grain-coral {
+  background-color: #ea6868;
+  background-image:
+    radial-gradient(ellipse 88% 82% at 50% 48%, rgba(255, 236, 228, 0.11) 0%, transparent 56%, rgba(108, 20, 20, 0.29) 100%),
+    url('./assets/images/grain_coral_fine.webp'),
+    url('./assets/images/grain_coral_mottle.webp'),
+    repeating-linear-gradient(
+      0deg,
+      rgba(90, 16, 16, 0.038) 0px,
+      rgba(90, 16, 16, 0.038) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 232, 224, 0.025) 0px,
+      rgba(255, 232, 224, 0.025) 1px,
+      transparent 1px,
+      transparent 36px
+    );
+  background-size: 100% 100%, 256px 256px, 320px 320px, 100% 100%, 100% 100%;
+}
+
+.paper-grain-cobalt {
+  background-color: #3f56e8;
+  background-image:
+    radial-gradient(ellipse 88% 82% at 50% 48%, rgba(204, 218, 255, 0.11) 0%, transparent 56%, rgba(10, 18, 86, 0.32) 100%),
+    url('./assets/images/grain_cobalt_fine.webp'),
+    url('./assets/images/grain_cobalt_mottle.webp'),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.036) 0px,
+      rgba(255, 255, 255, 0.036) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px,
+      transparent 36px
+    );
+  background-size: 100% 100%, 256px 256px, 320px 320px, 100% 100%, 100% 100%;
+}
+
+.paper-grain-gold {
+  background-color: #eac44b;
+  background-image:
+    radial-gradient(ellipse 88% 82% at 50% 48%, rgba(255, 250, 220, 0.2) 0%, transparent 56%, rgba(102, 72, 8, 0.27) 100%),
+    url('./assets/images/grain_gold_fine.webp'),
+    url('./assets/images/grain_gold_mottle.webp'),
+    repeating-linear-gradient(
+      0deg,
+      rgba(96, 68, 8, 0.04) 0px,
+      rgba(96, 68, 8, 0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 248, 214, 0.032) 0px,
+      rgba(255, 248, 214, 0.032) 1px,
+      transparent 1px,
+      transparent 36px
+    );
+  background-size: 100% 100%, 256px 256px, 320px 320px, 100% 100%, 100% 100%;
+}
+
+/* Deep directional studio cast shadow tinted for emerald-green cutting mat */
+.desk-cast-shadow {
+  background-image: radial-gradient(
+    ellipse 64% 62% at 50% 50%,
+    rgba(1, 8, 7, 0.86) 0%,
+    rgba(2, 12, 10, 0.56) 46%,
+    rgba(2, 12, 10, 0.2) 74%,
+    rgba(2, 12, 10, 0) 100%
+  );
+}
+
+/* Grounded two-layer physical resting shadow for the closed journal on the emerald cutting mat */
+.desk-closed-ao {
+  background-color: rgba(1, 6, 5, 0.78);
+  box-shadow:
+    3px 5px 10px rgba(1, 5, 4, 0.92),
+    8px 12px 20px rgba(1, 7, 6, 0.76),
+    14px 20px 36px rgba(1, 8, 7, 0.54);
+  transition: background-color 220ms ease-out, box-shadow 220ms ease-out;
+}
+
+.desk-closed-cast {
+  background-image: radial-gradient(
+    ellipse 70% 68% at 52% 52%,
+    rgba(1, 6, 5, 0.88) 0%,
+    rgba(2, 9, 7, 0.58) 46%,
+    rgba(2, 10, 8, 0.22) 74%,
+    rgba(2, 10, 8, 0) 100%
+  );
+  transition: filter 220ms ease-out, background-image 220ms ease-out;
+}
+
+/* Warm tungsten catchlight from the articulated 3D lamp across the resting leather journal */
+.book-lamp-rim {
+  background-image:
+    linear-gradient(
+      var(--book-lamp-angle, 108deg),
+      rgba(255, 226, 172, 0.36) 0%,
+      rgba(255, 206, 134, 0.18) 8%,
+      rgba(244, 184, 110, 0.08) 22%,
+      rgba(244, 184, 110, 0) 46%
+    ),
+    radial-gradient(
+      ellipse 62% 58% at var(--book-lamp-spot-x, 38%) var(--book-lamp-spot-y, 44%),
+      rgba(255, 232, 180, calc(0.34 * var(--book-lamp-spot, 0.8))) 0%,
+      rgba(255, 206, 132, calc(0.14 * var(--book-lamp-spot, 0.8))) 34%,
+      rgba(255, 198, 120, 0) 68%
+    );
+  box-shadow: inset 1.5px 0 0 rgba(255, 232, 188, calc(0.42 * var(--book-lamp-rim, 0.9)));
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.book-lamp-off-dim {
+  background-image:
+    linear-gradient(
+      110deg,
+      rgba(8, 14, 22, 0.28) 0%,
+      rgba(6, 10, 16, 0.34) 56%,
+      rgba(4, 7, 12, 0.42) 100%
+    );
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="true"] .desk-closed-ao {
+  background-color: rgba(2, 6, 4, 0.82);
+  box-shadow:
+    5px 7px 14px rgba(1, 5, 4, 0.94),
+    14px 18px 30px rgba(1, 7, 5, 0.78);
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="true"] .desk-closed-cast {
+  filter: contrast(1.1) brightness(0.9);
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="true"][data-resting-on-table="true"] .book-lamp-rim {
+  opacity: var(--book-lamp-rim, 1);
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="true"][data-hover-active="true"] .book-lamp-rim {
+  opacity: 1;
+  filter: brightness(1.18);
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="true"] .book-lamp-off-dim {
+  opacity: 0;
+}
+
+[data-testid="book-3d-stage"][data-hover-active="true"] .desk-closed-cast {
+  filter: blur(2px) contrast(1.06) brightness(0.86);
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="false"] .desk-closed-ao {
+  background-color: rgba(4, 10, 12, 0.56);
+  box-shadow:
+    2px 4px 12px rgba(2, 8, 10, 0.62),
+    6px 10px 22px rgba(2, 8, 10, 0.44);
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="false"] .desk-closed-cast {
+  filter: contrast(0.84) brightness(1.06);
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="false"] .book-lamp-rim {
+  opacity: 0;
+}
+
+[data-testid="book-3d-stage"][data-lamp-on="false"] .book-lamp-off-dim {
+  opacity: 1;
+}
+
+[data-testid="book-3d-stage"][data-lamp-flickering="true"] .desk-closed-ao,
+[data-testid="book-3d-stage"][data-lamp-flickering="true"] .desk-closed-cast,
+[data-testid="book-3d-stage"][data-lamp-flickering="true"] .book-lamp-rim,
+[data-testid="book-3d-stage"][data-lamp-flickering="true"] .book-lamp-off-dim {
+  transition-duration: 55ms;
+}
+
+/* Warm optical tungsten specular sheen pool aligned with the 3D lamp's focused hit ellipse */
+.workbench-beam-sheen {
+  background-image:
+    radial-gradient(
+      closest-side,
+      rgba(255, 240, 198, 0.66) 0%,
+      rgba(255, 218, 146, 0.28) 32%,
+      rgba(255, 196, 112, 0.08) 62%,
+      transparent 100%
+    );
+  mix-blend-mode: screen;
+}
+
+/* Directional live specular catchlights reacting at 60fps as the 3D lamp sweeps across desk props */
+.prop-live-glint {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  mask-image: radial-gradient(closest-side, black 36%, rgba(0, 0, 0, 0.45) 68%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, black 36%, rgba(0, 0, 0, 0.45) 68%, transparent 100%);
+}
+
+.prop-live-glint-glass {
+  background-image:
+    linear-gradient(
+      115deg,
+      rgba(255, 250, 232, 0) 20%,
+      rgba(255, 244, 214, 0.36) 44%,
+      rgba(255, 254, 244, 0.68) 50%,
+      rgba(255, 224, 158, 0.28) 56%,
+      rgba(255, 224, 158, 0) 80%
+    ),
+    radial-gradient(
+      ellipse 68% 58% at 50% 44%,
+      rgba(255, 248, 220, 0.48) 0%,
+      rgba(255, 214, 134, 0.14) 48%,
+      transparent 78%
+    );
+}
+
+.prop-live-glint-metal {
+  background-image:
+    linear-gradient(
+      102deg,
+      rgba(255, 242, 206, 0) 22%,
+      rgba(255, 228, 168, 0.42) 45%,
+      rgba(255, 255, 246, 0.72) 50%,
+      rgba(255, 216, 138, 0.3) 56%,
+      rgba(255, 216, 138, 0) 78%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 250, 224, 0.42) 0%,
+      rgba(255, 208, 122, 0.12) 52%,
+      transparent 82%
+    );
+}
+
+.prop-live-glint-ceramic {
+  background-image:
+    radial-gradient(
+      ellipse 46% 32% at 38% 36%,
+      rgba(255, 253, 244, 0.72) 0%,
+      rgba(255, 232, 182, 0.36) 40%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 72% 72% at 50% 50%,
+      rgba(255, 220, 146, 0.22) 0%,
+      transparent 74%
+    );
+}
+
+/* Hover warm rim sheen intensification on the leather journal */
+.book-hover-rim-sweep {
+  background-image:
+    linear-gradient(
+      126deg,
+      rgba(255, 238, 198, 0) 0%,
+      rgba(255, 230, 178, 0.09) 34%,
+      rgba(255, 244, 214, 0.22) 50%,
+      rgba(255, 214, 144, 0.09) 66%,
+      rgba(255, 212, 140, 0) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 202, 0.38),
+    inset 1.5px 0 0 rgba(255, 228, 176, 0.32),
+    inset -1px 0 0 rgba(255, 214, 150, 0.14);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease-out;
+}
+
+[data-testid="book-3d-stage"][data-hover-active="true"] .book-hover-rim-sweep {
+  opacity: 1;
+  filter: brightness(1.06);
+}
+
+/* Darker moody studio workbench grade */
+.workbench-lighting-grade {
+  background-image:
+    radial-gradient(ellipse 92% 88% at 48% 48%, rgba(3, 2, 1, 0.14) 40%, rgba(2, 1, 0, 0.46) 100%);
+}
+
+@keyframes lamp-mote-drift-a {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.72);
+  }
+  20%,
+  75% {
+    opacity: var(--mote-peak, 0.62);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--mote-dx, 16px), var(--mote-dy, 10px), 0) scale(1.12);
+  }
+}
+
+@keyframes lamp-mote-drift-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.78);
+  }
+  22%,
+  72% {
+    opacity: var(--mote-peak, 0.58);
+  }
+  50% {
+    transform: translate3d(calc(var(--mote-dx, 16px) * -0.45), calc(var(--mote-dy, 10px) * 0.65), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--mote-dx, 16px) * 0.55), calc(var(--mote-dy, 10px) * -0.85), 0) scale(1.08);
+  }
+}
+
+@keyframes lamp-mote-drift-c {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.68);
+  }
+  24%,
+  78% {
+    opacity: var(--mote-peak, 0.6);
+  }
+  55% {
+    transform: translate3d(calc(var(--mote-dx, 16px) * 0.65), calc(var(--mote-dy, 10px) * -0.5), 0) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--mote-dx, 16px) * -0.6), var(--mote-dy, 10px), 0) scale(1.14);
+  }
+}
+
+.lamp-dust-mote {
+  background-image: radial-gradient(
+    circle,
+    rgba(245, 242, 232, 0.92) 0%,
+    rgba(224, 214, 190, 0.36) 46%,
+    rgba(224, 214, 190, 0) 78%
+  );
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.lamp-dust-mote-warm {
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 247, 218, 0.96) 0%,
+    rgba(255, 214, 128, 0.44) 48%,
+    rgba(255, 214, 128, 0) 78%
+  );
+}
+
+.lamp-dust-mote-a {
+  animation: lamp-mote-drift-a 15s ease-in-out infinite;
+}
+
+.lamp-dust-mote-b {
+  animation: lamp-mote-drift-b 16s ease-in-out infinite;
+}
+
+.lamp-dust-mote-c {
+  animation: lamp-mote-drift-c 17s ease-in-out infinite;
+}
+
+/* Optical cursor illumination: brightens darkened workbench components cleanly under the cursor */
+.workbench-mouse-lamp {
+  background-image:
+    radial-gradient(
+      130px circle at var(--lamp-x, 24%) var(--lamp-y, 44%),
+      rgba(255, 250, 232, 0.96) 0%,
+      rgba(255, 230, 178, 0.58) 44%,
+      rgba(255, 206, 134, 0.2) 74%,
+      transparent 100%
+    ),
+    radial-gradient(
+      260px circle at var(--lamp-x, 24%) var(--lamp-y, 44%),
+      rgba(255, 236, 190, 0.46) 0%,
+      rgba(255, 208, 136, 0.16) 54%,
+      transparent 84%
+    );
+  mix-blend-mode: overlay;
+}
+
+/* Warm tungsten optical glow halo centered cleanly under the cursor */
+.workbench-mouse-core {
+  background-image:
+    radial-gradient(
+      105px circle at var(--lamp-x, 24%) var(--lamp-y, 44%),
+      rgba(255, 238, 186, 0.3) 0%,
+      rgba(255, 208, 126, 0.13) 48%,
+      transparent 82%
+    );
+  mix-blend-mode: screen;
+}
+
+@keyframes instrument-pulse {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Oscilloscope glass: subtle live phosphor trace luminance + angled studio reflection */
+@keyframes scope-phosphor-breath {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  45% {
+    opacity: 0.42;
+  }
+  70% {
+    opacity: 0.26;
+  }
+}
+
+@keyframes scope-glint {
+  0%,
+  56% {
+    transform: translate3d(-150%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.44;
+  }
+  100% {
+    transform: translate3d(330%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.scope-phosphor-pulse {
+  background-image: radial-gradient(
+    ellipse 86% 64% at 46% 52%,
+    rgba(130, 238, 196, 0.22) 0%,
+    rgba(100, 196, 255, 0.1) 54%,
+    transparent 88%
+  );
+  animation: scope-phosphor-breath 3.6s ease-in-out infinite;
+}
+
+.scope-glass-sheen {
+  background-image:
+    linear-gradient(
+      126deg,
+      rgba(232, 245, 255, 0.32) 0%,
+      rgba(255, 253, 246, 0.16) 24%,
+      rgba(255, 255, 255, 0.04) 37%,
+      rgba(255, 255, 255, 0) 39%,
+      rgba(220, 236, 255, 0.06) 84%,
+      rgba(255, 255, 255, 0.2) 100%
+    );
+}
+
+.scope-glint-sweep {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(228, 244, 255, 0.22) 28%,
+    rgba(255, 253, 244, 0.52) 50%,
+    rgba(228, 244, 255, 0.18) 72%,
+    transparent 100%
+  );
+  animation: scope-glint 7.2s ease-in-out infinite 0.8s;
+}
+
+/* Yellow DMM LCD glass: crisp Fresnel diagonal reflection + natural studio softbox sweep */
+.dmm-glass-sheen {
+  background-image:
+    linear-gradient(
+      132deg,
+      rgba(255, 253, 246, 0.34) 0%,
+      rgba(232, 244, 255, 0.16) 30%,
+      rgba(255, 255, 255, 0.04) 44%,
+      rgba(255, 255, 255, 0) 47%,
+      rgba(255, 248, 226, 0.12) 100%
+    );
+}
+
+@keyframes meter-glint {
+  0%,
+  56% {
+    transform: translate3d(-160%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(340%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.meter-glint-sweep {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 252, 240, 0.26) 30%,
+    rgba(255, 253, 244, 0.66) 50%,
+    rgba(255, 252, 240, 0.2) 72%,
+    transparent 100%
+  );
+  animation: meter-glint 6.4s ease-in-out infinite 1.6s;
+}
+
+/* DC Power Supply glossy acrylic front panel reflection */
+@keyframes psu-sheen-pulse {
+  0%,
+  100% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 0.94;
+  }
+}
+
+.psu-acrylic-sheen {
+  background-image: linear-gradient(
+    136deg,
+    rgba(232, 244, 255, 0.18) 0%,
+    rgba(255, 250, 240, 0.07) 34%,
+    transparent 60%,
+    rgba(255, 240, 210, 0.05) 100%
+  );
+  animation: psu-sheen-pulse 5.4s ease-in-out infinite;
+}
+
+/* Realistic powered-on PCB SMD LED indicators */
+@keyframes led-heartbeat {
+  0%,
+  14%,
+  100% {
+    opacity: 0.22;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+  6% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+  26% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  38% {
+    opacity: 0.22;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+}
+
+@keyframes led-tx-burst {
+  0%,
+  12%,
+  18%,
+  44%,
+  50%,
+  56%,
+  100% {
+    opacity: 0.12;
+  }
+  6%,
+  15%,
+  47%,
+  53% {
+    opacity: 1;
+  }
+}
+
+@keyframes led-beacon {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+}
+
+.led-heartbeat-green {
+  background-image: radial-gradient(circle, #dcffe0 0%, #39e86b 38%, rgba(57, 232, 107, 0) 76%);
+  mix-blend-mode: screen;
+  animation: led-heartbeat 1.8s ease-in-out infinite;
+}
+
+.led-power-amber {
+  background-image: radial-gradient(circle, #fff3c4 0%, #ffad33 40%, rgba(255, 173, 51, 0) 76%);
+  mix-blend-mode: screen;
+  animation: instrument-pulse 4.2s ease-in-out infinite;
+}
+
+.led-tx-cyan {
+  background-image: radial-gradient(circle, #e2fbff 0%, #38bdf8 40%, rgba(56, 189, 248, 0) 76%);
+  mix-blend-mode: screen;
+  animation: led-tx-burst 2.6s steps(1, end) infinite;
+}
+
+.led-beacon-blue {
+  background-image: radial-gradient(circle, #e0f2fe 0%, #3b82f6 42%, rgba(59, 130, 246, 0) 76%);
+  mix-blend-mode: screen;
+  animation: led-beacon 2.4s ease-in-out infinite;
+}
+
+/* Delicate rising flux / heat smoke wisps from soldering iron cradle */
+@keyframes solder-smoke-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.45);
+  }
+  18% {
+    opacity: 0.2;
+  }
+  58% {
+    opacity: 0.14;
+    transform: translate3d(12px, -54px, 0) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-4px, -112px, 0) scale(1.75);
+  }
+}
+
+.solder-wisp {
+  position: absolute;
+  left: 38%;
+  bottom: 8%;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background-image: radial-gradient(
+    circle,
+    rgba(244, 240, 232, 0.42) 0%,
+    rgba(224, 220, 212, 0.24) 28%,
+    rgba(218, 214, 206, 0.08) 56%,
+    rgba(218, 214, 206, 0) 78%
+  );
+  will-change: transform, opacity;
+  animation: solder-smoke-rise 5.4s ease-out infinite;
+}
+
+.solder-wisp-2 {
+  left: 42%;
+  width: 30px;
+  height: 30px;
+  animation-duration: 6.6s;
+  animation-delay: -2.1s;
+}
+
+.solder-wisp-3 {
+  left: 34%;
+  width: 22px;
+  height: 22px;
+  animation-duration: 4.9s;
+  animation-delay: -3.7s;
+}
+
+/* Animated hot coffee steam plumes curling organically up from the mug surface */
+@keyframes coffee-steam-swirl-a {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, 8px, 0) scale(0.62, 0.48);
+  }
+  16% {
+    opacity: 0.46;
+  }
+  44% {
+    opacity: 0.38;
+    transform: translate3d(14px, -48px, 0) scale(1.06, 1.05) skewX(-6deg);
+  }
+  74% {
+    opacity: 0.22;
+    transform: translate3d(-10px, -104px, 0) scale(1.42, 1.28) skewX(7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -158px, 0) scale(1.78, 1.5);
+  }
+}
+
+@keyframes coffee-steam-swirl-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(6px, 8px, 0) scale(0.58, 0.45);
+  }
+  18% {
+    opacity: 0.42;
+  }
+  48% {
+    opacity: 0.34;
+    transform: translate3d(-16px, -54px, 0) scale(1.12, 1.08) skewX(6deg);
+  }
+  78% {
+    opacity: 0.18;
+    transform: translate3d(12px, -112px, 0) scale(1.5, 1.32) skewX(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-6px, -166px, 0) scale(1.88, 1.55);
+  }
+}
+
+@keyframes coffee-base-shimmer {
+  0%,
+  100% {
+    opacity: 0.24;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.38;
+    transform: scale(1.06);
+  }
+}
+
+.coffee-steam-base {
+  position: absolute;
+  left: 20%;
+  bottom: 2%;
+  width: 60%;
+  height: 28%;
+  border-radius: 9999px;
+  background-image: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(255, 252, 244, 0.52) 0%,
+    rgba(246, 238, 224, 0.22) 48%,
+    rgba(246, 238, 224, 0) 78%
+  );
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  animation: coffee-base-shimmer 3.8s ease-in-out infinite;
+}
+
+.coffee-steam-plume {
+  position: absolute;
+  left: 24%;
+  bottom: 8%;
+  width: 48%;
+  height: 36%;
+  border-radius: 9999px;
+  background-image: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(255, 253, 248, 0.72) 0%,
+    rgba(244, 240, 232, 0.34) 44%,
+    rgba(244, 240, 232, 0) 76%
+  );
+  filter: blur(9px);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.coffee-steam-1 {
+  left: 20%;
+  width: 50%;
+  animation: coffee-steam-swirl-a 4.4s ease-out infinite;
+}
+
+.coffee-steam-2 {
+  left: 34%;
+  width: 44%;
+  animation: coffee-steam-swirl-b 4.9s ease-out infinite -1.1s;
+}
+
+.coffee-steam-3 {
+  left: 14%;
+  width: 46%;
+  animation: coffee-steam-swirl-a 5.3s ease-out infinite -2.3s;
+}
+
+.coffee-steam-4 {
+  left: 30%;
+  width: 54%;
+  animation: coffee-steam-swirl-b 4.1s ease-out infinite -3.0s;
+}
+
+.coffee-steam-5 {
+  left: 24%;
+  width: 42%;
+  animation: coffee-steam-swirl-a 3.8s ease-out infinite -1.8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-dust-mote,
+  .scope-phosphor-pulse,
+  .scope-glint-sweep,
+  .meter-glint-sweep,
+  .psu-acrylic-sheen,
+  .led-heartbeat-green,
+  .led-power-amber,
+  .led-tx-cyan,
+  .led-beacon-blue,
+  .solder-wisp,
+  .coffee-steam-base,
+  .coffee-steam-plume {
+    animation: none !important;
+  }
+
+  .solder-wisp,
+  .lamp-dust-mote,
+  .coffee-steam-base,
+  .coffee-steam-plume {
+    opacity: 0 !important;
+  }
+}
+
+/* Studio edge vignette framing the darker workbench without crushing components */
+.canopy-shadows {
+  background-image:
+    radial-gradient(ellipse 94% 92% at 50% 50%, transparent 56%, rgba(3, 2, 1, 0.42) 100%);
+}
+
+/* 3D Page Stack Edge Striations */
+.page-stack-edges {
+  background-color: #ebe4d5;
+  background-image:
+    linear-gradient(90deg, rgba(36, 26, 16, 0.24) 0%, rgba(255, 250, 238, 0.08) 28%, transparent 62%, rgba(36, 26, 16, 0.22) 100%),
+    repeating-linear-gradient(
+      to right,
+      #bfb299 0px,
+      #b5a68b 0.7px,
+      #f6f1e5 1px,
+      #ebe3d3 2px,
+      #dcd1bc 2.6px,
+      #f8f4ea 3.2px
+    );
+}
+
+.page-stack-edges-h {
+  background-color: #ebe4d5;
+  background-image:
+    linear-gradient(180deg, rgba(36, 26, 16, 0.22) 0%, rgba(255, 250, 238, 0.08) 32%, transparent 68%, rgba(36, 26, 16, 0.26) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      #bfb299 0px,
+      #b5a68b 0.7px,
+      #f6f1e5 1px,
+      #ebe3d3 2px,
+      #dcd1bc 2.6px,
+      #f8f4ea 3.2px
+    );
+}
+
+/* Subtle custom scrollbar inside fixed-size journal pages */
+.journal-page-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(29, 30, 28, 0.22) transparent;
+}
+
+.journal-page-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.journal-page-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.journal-page-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(29, 30, 28, 0.2);
+  border-radius: 9999px;
+}
+
+.journal-page-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(29, 30, 28, 0.38);
+}
+
+/* Vertical dot-matrix perforation text on right book margin */
+.vertical-perforation {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.36em;
+  text-shadow: 0 0 0.5px rgba(29, 30, 28, 0.45);
+}
+
+/* 3D CSS Utilities */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Hand-drawn graphite pencil wobble filter (paused mid-flip so multi-strip 3D flips stay 60fps) */
+.pencil-sketch-layer {
+  filter: url(#pencil-sketch-filter);
+}
+
+.is-flipping .pencil-sketch-layer {
+  filter: none;
+}
+
+.journal-page-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Subtle ink/stamp settle-in reveal on Intro and Skills spreads (never active mid-flip) */
+@keyframes spread-reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes spread-stamp-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--stamp-rot, 0deg)) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--stamp-rot, 0deg)) scale(1);
+  }
+}
+
+@keyframes spread-stamp-pop-mobile {
+  from {
+    opacity: 0;
+    transform: translateY(var(--stamp-moffset, 0px)) rotate(var(--stamp-rot, 0deg)) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--stamp-moffset, 0px)) rotate(var(--stamp-rot, 0deg)) scale(1);
+  }
+}
+
+.spread-reveal-item {
+  animation: spread-reveal-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spread-reveal-stamp-desktop {
+  animation: spread-stamp-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spread-reveal-stamp-mobile {
+  animation: spread-stamp-pop-mobile 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.is-flipping .spread-reveal-item,
+.is-flipping .spread-reveal-stamp-desktop,
+.is-flipping .spread-reveal-stamp-mobile {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* Smooth Full Tech Sheet modal open, close, and project-switch motion */
+@keyframes lightbox-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lightbox-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.972);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lightbox-sheet-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.978);
+  }
+}
+
+@keyframes lightbox-swap-next {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lightbox-swap-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.lightbox-backdrop-in {
+  animation: lightbox-fade-in 210ms ease-out both;
+}
+
+.lightbox-backdrop-out {
+  animation: lightbox-fade-out 180ms ease-in both;
+}
+
+.lightbox-sheet-in {
+  animation: lightbox-sheet-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lightbox-sheet-out {
+  animation: lightbox-sheet-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.lightbox-swap-next {
+  animation: lightbox-swap-next 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lightbox-swap-prev {
+  animation: lightbox-swap-prev 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spread-reveal-item,
+  .spread-reveal-stamp-desktop,
+  .spread-reveal-stamp-mobile,
+  .lightbox-backdrop-in,
+  .lightbox-backdrop-out,
+  .lightbox-sheet-in,
+  .lightbox-sheet-out,
+  .lightbox-swap-next,
+  .lightbox-swap-prev {
+    animation: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #1d1e1c !important;
+    overflow: visible !important;
+  }
+
+  #root {
+    display: none !important;
+  }
+
+  [data-print-dossier-root='true'] {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+  }
+}
+
