@@ -1120,10 +1120,14 @@ export function Book3DStage({
 
         if (isMobileCoverBoard && mobileCoverRef.current) {
           const angle = -effProgress * 180;
-          const liftZ = 3.0 + 7.5 * arc * arc;
+          const liftZ = 2.0 + 3.0 * arc * arc;
+          const perspTuck = 1 - 0.05 * arc;
+          const edgeFade =
+            effProgress <= 0.44 ? 1 : effProgress >= 0.54 ? 0 : 1 - (effProgress - 0.44) / 0.1;
           mobileCoverRef.current.style.transform = `translate3d(0, 0, ${liftZ.toFixed(
             2,
-          )}px) rotateY(${angle.toFixed(3)}deg)`;
+          )}px) scale(${perspTuck.toFixed(4)}) rotateY(${angle.toFixed(3)}deg)`;
+          mobileCoverRef.current.style.opacity = edgeFade.toFixed(3);
           if (mobileCoverShadeRef.current) {
             const cosineShade = (1 - Math.cos(effProgress * Math.PI)) * 0.5;
             mobileCoverShadeRef.current.style.opacity = (arc * (0.2 + 0.22 * cosineShade)).toFixed(3);
@@ -3392,7 +3396,7 @@ export function Book3DStage({
             style={{
               width: `${mobileWidthPx}px`,
               height: `${mobileHeightPx}px`,
-              perspective: '1250px',
+              perspective: '3400px',
               touchAction: 'pan-y',
             }}
             className={`preserve-3d relative mx-auto -mt-3 rounded-[18px] border-[4px] border-[#3E2517] shadow-[0_24px_56px_rgba(2,8,7,0.72),0_4px_12px_rgba(0,0,0,0.45)] ${
@@ -3463,11 +3467,12 @@ export function Book3DStage({
                   width: `${mobileInnerW}px`,
                   height: `${mobileInnerH}px`,
                   transformOrigin: 'left center',
-                  willChange: 'transform',
+                  willChange: 'transform, opacity',
+                  opacity: flipSession.direction === 'next' ? 1 : 0,
                   transform:
                     flipSession.direction === 'next'
-                      ? 'translate3d(0, 0, 3px) rotateY(0deg)'
-                      : 'translate3d(0, 0, 3px) rotateY(-180deg)',
+                      ? 'translate3d(0, 0, 2px) scale(1) rotateY(0deg)'
+                      : 'translate3d(0, 0, 2px) scale(1) rotateY(-180deg)',
                 }}
                 className="pointer-events-none absolute z-30 preserve-3d"
               >

@@ -24,7 +24,7 @@ export const FrontCoverPage = memo(function FrontCoverPage({
           : undefined
       }
       aria-label="Open Muhammad Ali Jayyad Journal"
-      className="group leather-cover relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-r-[18px] rounded-l-[4px] border border-[#9E704B]/38 px-5 py-6 text-left shadow-[inset_0_1px_1.5px_rgba(255,228,195,0.26),inset_-4px_-4px_14px_rgba(16,8,4,0.62)] transition-transform duration-150 ease-out active:scale-[0.992] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E3C48E] max-[959px]:rounded-[12px] max-[959px]:border-0 max-[959px]:px-6 max-[959px]:py-7 max-[959px]:shadow-[inset_0_1px_2px_rgba(255,234,204,0.24),inset_-2px_-3px_12px_rgba(16,8,4,0.42)] sm:px-7 sm:py-7"
+      className="group leather-cover relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-r-[18px] rounded-l-[4px] border border-[#9E704B]/38 px-5 py-6 text-left shadow-[inset_0_1px_1.5px_rgba(255,228,195,0.26),inset_-4px_-4px_14px_rgba(16,8,4,0.62)] transition-transform duration-150 ease-out min-[960px]:active:scale-[0.992] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E3C48E] max-[959px]:rounded-[12px] max-[959px]:border-0 max-[959px]:px-6 max-[959px]:py-7 max-[959px]:shadow-[inset_0_1px_2px_rgba(255,234,204,0.24),inset_-2px_-3px_12px_rgba(16,8,4,0.42)] sm:px-7 sm:py-7"
     >
       {/* Subtle GPU-composited sheen reacting to mouse hover */}
       <div

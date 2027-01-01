@@ -101,6 +101,11 @@ export default function App() {
       imgs.push(portrait);
     }
 
+    if (typeof document !== 'undefined' && document.fonts?.load) {
+      void document.fonts.load('700 20px "Kalam"');
+      void document.fonts.load('400 16px "Patrick Hand"');
+    }
+
     const idleWin = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: {timeout: number}) => number;
       cancelIdleCallback?: (id: number) => void;
