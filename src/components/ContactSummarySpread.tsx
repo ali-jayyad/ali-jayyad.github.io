@@ -1,8 +1,8 @@
 import {ArrowUpRight, Check, Copy, Download, Mail, Phone, Printer} from 'lucide-react';
-import {useState} from 'react';
+import {memo, useState} from 'react';
 import type {JournalData} from '../types/journal';
 
-export function ContactLeftPage({
+export const ContactLeftPage = memo(function ContactLeftPage({
   data,
   spreadNumber,
 }: {
@@ -56,9 +56,9 @@ export function ContactLeftPage({
       </div>
     </div>
   );
-}
+});
 
-export function ContactRightPage({
+export const ContactRightPage = memo(function ContactRightPage({
   data,
   onDownloadCard,
   onOpenPrintSummary,
@@ -192,4 +192,4 @@ export function ContactRightPage({
       </div>
     </div>
   );
-}
+});

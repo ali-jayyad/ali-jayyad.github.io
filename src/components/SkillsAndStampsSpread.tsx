@@ -1,7 +1,8 @@
+import {memo} from 'react';
 import type {JournalData} from '../types/journal';
 import {EngineeringSticker} from './EngineeringSticker';
 
-export function SkillsLeftPage({data}: {data: JournalData}) {
+export const SkillsLeftPage = memo(function SkillsLeftPage({data}: {data: JournalData}) {
   return (
     <div className="paper-grain-gold relative flex h-full w-full flex-col overflow-hidden p-5 text-[#1D1E1C] sm:p-7">
       <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto journal-page-scroll pr-1">
@@ -38,9 +39,9 @@ export function SkillsLeftPage({data}: {data: JournalData}) {
       </div>
     </div>
   );
-}
+});
 
-export function SkillsRightPage({
+export const SkillsRightPage = memo(function SkillsRightPage({
   data,
   selectedSealId,
   onSelectSealId,
@@ -103,4 +104,4 @@ export function SkillsRightPage({
       </div>
     </div>
   );
-}
+});

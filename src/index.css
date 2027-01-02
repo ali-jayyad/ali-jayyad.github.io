@@ -175,6 +175,11 @@ body {
       0 1px 0 rgba(244, 202, 154, 0.62),
       0 -0.8px 0.8px rgba(5, 2, 0, 0.94);
   }
+
+  [data-testid='mobile-page-scroll'] > div:first-child > :first-child,
+  [data-testid='mobile-leaf-stack'] > div:first-child > :first-child {
+    padding-top: 0.95rem;
+  }
 }
 
 /* Archival handmade cotton-rag paper fiber, pulp mottling, laid wire/chain lines & warm patina */
@@ -245,6 +250,29 @@ body {
       transparent 1px,
       transparent 36px
     );
+}
+
+/* Lightweight flat tone + subtle vignette inside moving 3D flip strips so GPU never decodes 12-24 redundant grain WebPs or runs SVG filters/transitions */
+.paper-flip-fast .paper-grain-cream,
+.paper-flip-fast .paper-grain-cobalt,
+.paper-flip-fast .paper-grain-gold,
+.paper-flip-fast .paper-grain-coral,
+.paper-flip-fast .paper-grain-insert {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 252, 244, 0.07) 0%,
+    transparent 16%,
+    transparent 84%,
+    rgba(82, 64, 42, 0.07) 100%
+  ) !important;
+}
+
+.paper-flip-fast .pencil-sketch-layer {
+  filter: none !important;
+}
+
+.paper-flip-fast * {
+  transition: none !important;
 }
 
 .paper-grain-coral {
@@ -1287,3 +1315,88 @@ body {
   }
 }
 
+/* Mobile live cylindrical brushed-brass twin-wire loop reacting to --mobile-ring-glint & --mobile-ring-lift */
+.mobile-wire-loop {
+  background-image:
+    linear-gradient(
+      90deg,
+      #3f250e 0%,
+      #8e622b 20%,
+      #f8e3b0 42%,
+      #fff8e1 52%,
+      #c6934d 68%,
+      #361f0b 100%
+    ),
+    linear-gradient(
+      180deg,
+      #1f1208 0%,
+      #b98a4a calc(16% + var(--mobile-ring-lift, 0) * 14%),
+      #fff2c7 calc(42% + var(--mobile-ring-lift, 0) * 16%),
+      #b6823f 78%,
+      #4a2d13 100%
+    );
+  background-size: 240% 100%, 100% 100%;
+  background-blend-mode: hard-light;
+}
+
+/* Subtle micro-perforated tear-off seam along the bottom of the 28px mobile binding margin */
+.mobile-perf-line {
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(92, 76, 54, 0.34) 0px,
+    rgba(92, 76, 54, 0.34) 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+
+/* Subtle bottom-right corner curl invitation on mobile flip pad */
+@keyframes mobile-curl-breathe {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.14) translate3d(-1px, -1.5px, 0);
+    opacity: 0.96;
+  }
+}
+
+.mobile-corner-curl {
+  width: 22px;
+  height: 22px;
+  transform-origin: bottom right;
+  animation: mobile-curl-breathe 3.6s ease-in-out infinite;
+}
+
+.mobile-corner-curl-leather {
+  border-bottom-right-radius: 13px;
+  background: linear-gradient(
+    315deg,
+    rgba(245, 224, 182, 0.24) 0%,
+    rgba(196, 152, 92, 0.34) 36%,
+    rgba(30, 15, 7, 0.65) 52%,
+    transparent 56%
+  );
+  box-shadow: -2px -2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.mobile-corner-curl-paper {
+  border-bottom-right-radius: 13px;
+  background: linear-gradient(
+    315deg,
+    rgba(214, 203, 182, 0.92) 0%,
+    rgba(246, 241, 229, 0.95) 38%,
+    rgba(130, 118, 98, 0.42) 51%,
+    transparent 55%
+  );
+  box-shadow: -3px -3px 7px rgba(24, 16, 8, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-corner-curl {
+    animation: none !important;
+  }
+}

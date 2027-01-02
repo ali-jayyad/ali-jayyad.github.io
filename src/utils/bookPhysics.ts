@@ -239,10 +239,10 @@ export function stepPageTurnSpring(
   options: PageTurnSpringOptions = {},
 ): PageTurnSpringState {
   const isRigid = Boolean(options.isRigidCover);
-  const stiffness = options.stiffness ?? (isRigid ? 58 : 76);
-  const damping = options.damping ?? (isRigid ? 15.2 : 17.4);
-  const posEps = options.settlePosEps ?? 0.0014;
-  const velEps = options.settleVelEps ?? 0.018;
+  const stiffness = options.stiffness ?? (isRigid ? 74 : 96);
+  const damping = options.damping ?? (isRigid ? 17.2 : 19.6);
+  const posEps = options.settlePosEps ?? 0.003;
+  const velEps = options.settleVelEps ?? 0.03;
 
   const safeDt = clamp(Number.isFinite(dtSec) ? dtSec : 0, 0, 0.05);
   if (safeDt <= 0) {
@@ -548,5 +548,321 @@ export function computeFlapCurve(
     castShadowOpacity,
     castShadowScaleX,
     deskShadowOpacity,
+  };
+}
+
+export interface MobileCoverFlipKinematics {
+  hingeSide: 'top';
+  openFrac: number;
+  arc: number;
+  angleDeg: number;
+  liftZ: number;
+  perspTuck: number;
+  tiltDeg: number;
+  edgeFade: number;
+  shadeOpacity: number;
+  edgeSpecOpacity: number;
+  shadowOrigin: 'top center';
+  shadowOpacity: number;
+  shadowScaleY: number;
+}
+
+/**
+ * Computes rigid leather front-cover flip kinematics for the top ring-bound mobile flip pad.
+ * Front cover (pages 0 <-> 1) hinges along the top wire binding (`top center`) and rotates
+ * upward (`0deg -> +180deg`) to open or downward (`+180deg -> 0deg`) to close.
+ */
+export function computeMobileCoverFlipKinematics({
+  direction,
+  progress,
+  tiltBias = 0,
+}: {
+  isBackCover?: boolean;
+  direction: 'next' | 'prev';
+  progress: number;
+  tiltBias?: number;
+}): MobileCoverFlipKinematics {
+  const p = clamp(progress, 0, 1);
+  const openFrac = direction === 'next' ? p : 1 - p;
+  const arc = openFrac <= 0 || openFrac >= 1 ? 0 : Math.sin(openFrac * Math.PI);
+  const angleDeg = openFrac === 0 ? 0 : openFrac * 180;
+  // Back face of the 9px board stays seated strictly at z = 0 on the wire-o axis (zero tearing off the rings)
+  const liftZ = 4.5;
+  // Keep X/Y scale strictly 1 at the hinge so all 11 punched holes stay horizontally pinned on the brass coils
+  const perspTuck = 1;
+  // Subtle torsional lean only when grabbing left/right corner
+  const tiltDeg = clamp(tiltBias, -1, 1) * 0.9 * arc;
+  // Stay 100% solid past 90deg so the user sees the thick cover & cream pastedown back swing over the rings
+  const edgeFade =
+    openFrac <= 0.90 ? 1 : openFrac >= 0.995 ? 0 : 1 - (openFrac - 0.90) / 0.095;
+  const cosineShade = (1 - Math.cos(openFrac * Math.PI)) * 0.5;
+  const shadeOpacity = arc * (0.18 + 0.24 * cosineShade);
+
+  return {
+    hingeSide: 'top',
+    openFrac,
+    arc,
+    angleDeg,
+    liftZ,
+    perspTuck,
+    tiltDeg,
+    edgeFade,
+    shadeOpacity,
+    edgeSpecOpacity: arc * 0.68,
+    shadowOrigin: 'top center',
+    shadowOpacity: arc * 0.72,
+    shadowScaleY: Math.max(0.08, 1 - openFrac * 0.92),
+  };
+}
+
+export interface VerticalPaperCurve {
+  rootAngle: number;
+  deltaAngles: number[];
+  tiltDeg: number;
+  archLiftZ: number;
+  perspTuck: number;
+  edgeFade: number;
+  stripShades: number[];
+  stripSpecs: number[];
+  shadowOpacity: number;
+  shadowScaleY: number;
+}
+
+/**
+ * Computes C2-smooth vertical multi-strip curve kinematics for a top ring-bound flip pad.
+ * Strips hinge along the top rings and rotate outward/upward (`rotateX: 0deg -> +180deg`),
+ * keeping every strip strictly inside `[0, 180]` with subtle diagonal corner lift and
+ * zero sudden corner penetration.
+ */
+export function computeVerticalPaperCurve(
+  openProgress: number,
+  tiltBias: number,
+  stripCount = 6,
+  velocityBoost = 0,
+): VerticalPaperCurve {
+  const p = clamp(openProgress, 0, 1);
+  const count = Math.max(3, Math.round(stripCount));
+  const velFlex = Math.abs(clamp(velocityBoost, -1, 1));
+
+  const sinPi = p <= 0 || p >= 1 ? 0 : Math.sin(p * Math.PI);
+  const arcWave = sinPi * sinPi;
+  const curlEnv = sinPi <= 0 ? 0 : Math.pow(sinPi, 1.12);
+
+  const phaseLag = Math.cos(p * Math.PI);
+  const dragEnvelope = 0.76 + 0.24 * Math.max(-0.4, phaseLag);
+
+  const baseAngle = p * 180;
+  // Real top wire-o paper: the top strip pivots cleanly on the coil axis while lower strips drape in a graceful C-arc
+  const ringLeadDeg = (13 + velFlex * 3) * curlEnv * (0.66 + 0.34 * (1 - Math.abs(p - 0.36)));
+  const rootAngle = clamp(baseAngle + ringLeadDeg, 0, 180);
+
+  // Twist stays modest on the lower sheet while Strip 0 stays locked onto the 11 brass coils
+  const tiltDeg = clamp(tiltBias, -1, 1) * (3.2 + velFlex * 0.7) * arcWave;
+  // Root strip stays strictly anchored on the wire coils (zero floating off the rings)
+  const archLiftZ = 0;
+  // Keep Strip 0 strictly unscaled so all 11 punched holes stay horizontally pinned on the brass coils
+  const perspTuck = 1;
+
+  // Stay 100% solid over the top rings so the user sees the cream lined underside swing upward cleanly
+  const edgeFade = p <= 0.91 ? 1 : p >= 0.995 ? 0 : 1 - (p - 0.91) / 0.085;
+
+  const waveCenter = 0.68 - 0.34 * p;
+  const maxTotalCurlDeg = 64 + velFlex * 9;
+  const deltaAngles: number[] = [0];
+  const rawWeights: number[] = [];
+  let weightSum = 0;
+
+  for (let i = 1; i < count; i++) {
+    const u = (i - 0.5) / (count - 1);
+    const baseBell = Math.pow(Math.sin(Math.pow(u, 0.92) * Math.PI * 0.96), 0.68);
+    const distFromWave = (u - waveCenter) / 0.44;
+    const travelingGain = 0.78 + 0.36 * Math.exp(-(distFromWave * distFromWave));
+    const archWeight = Math.max(0.05, baseBell * travelingGain);
+    rawWeights.push(archWeight);
+    weightSum += archWeight;
+  }
+
+  const settleFactor = p > 0.6 ? 1 - ((p - 0.6) / 0.4) * 0.22 * sinPi : 1;
+  const desiredCurl = maxTotalCurlDeg * curlEnv * dragEnvelope * settleFactor;
+  const safeCurl = Math.min(desiredCurl, rootAngle * 0.92);
+  const norm = weightSum > 0 ? safeCurl / weightSum : 0;
+
+  let accumAngle = rootAngle;
+  for (let i = 1; i < count; i++) {
+    const rawDelta = -rawWeights[i - 1] * norm;
+    const candidate = clamp(accumAngle + rawDelta, 0, 180);
+    const delta = candidate - accumAngle;
+    accumAngle = candidate;
+    deltaAngles.push(delta);
+  }
+
+  const stripShades: number[] = [];
+  const stripSpecs: number[] = [];
+  let worldAngle = rootAngle;
+  for (let i = 0; i < count; i++) {
+    if (i > 0) worldAngle += deltaAngles[i];
+    const rad = (worldAngle * Math.PI) / 180;
+    const normalDotLight = Math.cos(rad - 0.32);
+    const shade = clamp((1 - normalDotLight) * 0.17 * arcWave, 0, 0.22);
+    const spec = Math.pow(clamp(Math.sin(rad + 0.14), 0, 1), 2.1) * 0.14 * arcWave;
+    stripShades.push(shade);
+    stripSpecs.push(spec);
+  }
+
+  return {
+    rootAngle,
+    deltaAngles,
+    tiltDeg,
+    archLiftZ,
+    perspTuck,
+    edgeFade,
+    stripShades,
+    stripSpecs,
+    shadowOpacity: clamp(arcWave * (0.64 + velFlex * 0.06), 0, 0.72),
+    shadowScaleY: Math.max(0.08, 1 - p * 0.92),
+  };
+}
+
+export interface MobileVerticalSwipeInput {
+  dx: number;
+  dy: number;
+  isScrollable: boolean;
+  atTop: boolean;
+  atBottom: boolean;
+  minDragPx?: number;
+}
+
+/**
+ * Resolves vertical swipe-to-flip gestures on the mobile top ring-bound pad:
+ * - On non-scrollable covers, swiping up always turns next and swiping down turns prev.
+ * - On scrollable pages, swiping up at the bottom edge grabs & flips upward (`next`) and
+ *   swiping down at the top edge grabs & flips backward (`prev`), while intermediate drags scroll.
+ */
+export function shouldStartMobileVerticalSwipe({
+  dx,
+  dy,
+  isScrollable,
+  atTop,
+  atBottom,
+  minDragPx = 10,
+}: MobileVerticalSwipeInput): 'next' | 'prev' | null {
+  const absY = Math.abs(dy);
+  const absX = Math.abs(dx);
+  if (absY < minDragPx) return null;
+  if (absX > absY * 0.9) return null;
+
+  if (!isScrollable) {
+    return dy < 0 ? 'next' : 'prev';
+  }
+  if (dy < 0 && atBottom) return 'next';
+  if (dy > 0 && atTop) return 'prev';
+  return null;
+}
+
+export interface WholeBookTurnPose {
+  rotY: number;
+  rotX: number;
+  liftZ: number;
+  scale: number;
+  arc: number;
+  shadowCosScale: number;
+}
+
+/**
+ * Computes the closed journal's 180deg -> 0deg Y-axis turn pose when flipping directly
+ * from the Back Cover to the Front Cover on desktop or mobile.
+ */
+export function computeWholeBookTurnPose(
+  t: number,
+  baseZ: number,
+  maxLiftZ: number,
+  scalePull = 0,
+): WholeBookTurnPose {
+  const ct = clamp(t, 0, 1);
+  const eased = ct < 0.5 ? 4 * ct * ct * ct : 1 - Math.pow(-2 * ct + 2, 3) / 2;
+  const arc = ct <= 0 || ct >= 1 ? 0 : Math.sin(ct * Math.PI);
+  const rotY = 180 * (1 - eased);
+  return {
+    rotY,
+    rotX: 6 * arc,
+    liftZ: baseZ + maxLiftZ * arc,
+    scale: 1 - scalePull * arc,
+    arc,
+    shadowCosScale: Math.max(0.18, Math.abs(Math.cos((rotY * Math.PI) / 180))),
+  };
+}
+
+/**
+ * Resolves jump animation mode so returning from Back Cover directly to Front Cover
+ * always spins the closed journal instead of riffling through interior pages.
+ */
+export function resolveJumpMode(
+  currPage: number,
+  targetPage: number,
+  backCoverPage: number,
+  requestedMode?: 'riffle' | 'directCover' | 'flipBook',
+): 'riffle' | 'directCover' | 'flipBook' {
+  if (currPage === backCoverPage && targetPage === 0 && requestedMode !== 'riffle') {
+    return 'flipBook';
+  }
+  return requestedMode ?? 'riffle';
+}
+
+/**
+ * Computes asymptotic rubbery pull offset (px) at top/bottom scroll boundaries before
+ * crossing into a full page flip, giving tactile elastic resistance feedback on mobile.
+ */
+export function computeMobileBoundaryPullOffset(
+  dy: number,
+  isScrollable: boolean,
+  atTop: boolean,
+  atBottom: boolean,
+  maxPullPx = 15,
+): number {
+  if (isScrollable) {
+    if (dy < 0 && !atBottom) return 0;
+    if (dy > 0 && !atTop) return 0;
+  }
+  return Math.tanh(dy / 42) * maxPullPx;
+}
+
+export interface MobileTiltSheenState {
+  spotX: number;
+  spotY: number;
+  rimAngleDeg: number;
+  rimStrength: number;
+  spotIntensity: number;
+  ringShiftPct: number;
+}
+
+/**
+ * Maps phone orientation (beta/gamma) plus active flip drag arc/bias into dynamic
+ * mobile specular lighting variables for the leather cover and brass wire-o loops.
+ */
+export function computeMobileTiltSheen(
+  betaDeg: number,
+  gammaDeg: number,
+  dragArc = 0,
+  tiltBias = 0,
+): MobileTiltSheenState {
+  const normGamma = clamp(gammaDeg / 32, -1, 1);
+  const normBeta = clamp((betaDeg - 36) / 34, -1, 1);
+  const arc = clamp(dragArc, 0, 1);
+  const bias = clamp(tiltBias, -1, 1);
+
+  const spotX = clamp(42 + normGamma * 26 + bias * 18 * arc, 12, 88);
+  const spotY = clamp(36 + normBeta * 22 - arc * 16, 10, 84);
+  const rimAngleDeg = 114 + normGamma * 34 + bias * 18 * arc;
+  const rimStrength = clamp(0.62 + Math.abs(normGamma) * 0.18 + arc * 0.22, 0.45, 0.96);
+  const spotIntensity = clamp(0.56 + arc * 0.24 + Math.abs(normGamma) * 0.12, 0.4, 0.92);
+  const ringShiftPct = clamp(50 + normGamma * 38 + bias * 24 * arc, 8, 92);
+
+  return {
+    spotX,
+    spotY,
+    rimAngleDeg,
+    rimStrength,
+    spotIntensity,
+    ringShiftPct,
   };
 }

@@ -580,7 +580,8 @@ export const WorkbenchPhotoBackdrop = memo(function WorkbenchPhotoBackdrop({
               draggable={false}
               decoding="sync"
               fetchPriority="high"
-              className="h-full w-full select-none object-cover"
+              style={{transform: 'translate3d(0, 0, 0) scale(1.04)', contain: 'layout paint style'}}
+              className="h-full w-full select-none object-cover blur-[2.5px] brightness-[0.68] saturate-[0.88]"
             />
           )}
 

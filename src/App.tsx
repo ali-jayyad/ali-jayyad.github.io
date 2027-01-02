@@ -1,29 +1,71 @@
-import {ChevronLeft, ChevronRight, Link2, List, Printer, Search, X} from 'lucide-react';
+import {ChevronLeft, ChevronRight} from 'lucide-react';
 import {lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Book3DStage} from './components/Book3DStage';
 import {BackCoverPage, FrontCoverPage} from './components/BookCoverPages';
-import {ContactLeftPage, ContactRightPage} from './components/ContactSummarySpread';
-import {IntroLeftPage, IntroRightPage} from './components/IntroSpread';
-import {ProjectLeftPage, ProjectRightPage} from './components/ProjectSpread';
+import {JournalScrubber} from './components/JournalScrubber';
+import {SEED_JOURNAL_DATA} from './data/seedJournal';
+import type {EngineeringProject} from './types/journal';
+import {computeWheelTurnDirection} from './utils/bookPhysics';
+import {formatJournalHash, parseJournalHash} from './utils/journalDeepLink';
 
+const IntroLeftPage = lazy(() =>
+  import('./components/IntroSpread').then((m) => ({default: m.IntroLeftPage})),
+);
+const IntroRightPage = lazy(() =>
+  import('./components/IntroSpread').then((m) => ({default: m.IntroRightPage})),
+);
+const WorkHistoryLeftPage = lazy(() =>
+  import('./components/WorkHistorySpread').then((m) => ({default: m.WorkHistoryLeftPage})),
+);
+const WorkHistoryCompanyFlap = lazy(() =>
+  import('./components/WorkHistorySpread').then((m) => ({default: m.WorkHistoryCompanyFlap})),
+);
+const WorkHistoryRightPage = lazy(() =>
+  import('./components/WorkHistorySpread').then((m) => ({default: m.WorkHistoryRightPage})),
+);
+const SkillsLeftPage = lazy(() =>
+  import('./components/SkillsAndStampsSpread').then((m) => ({default: m.SkillsLeftPage})),
+);
+const SkillsRightPage = lazy(() =>
+  import('./components/SkillsAndStampsSpread').then((m) => ({default: m.SkillsRightPage})),
+);
+const ProjectLeftPage = lazy(() =>
+  import('./components/ProjectSpread').then((m) => ({default: m.ProjectLeftPage})),
+);
+const ProjectRightPage = lazy(() =>
+  import('./components/ProjectSpread').then((m) => ({default: m.ProjectRightPage})),
+);
+const ContactLeftPage = lazy(() =>
+  import('./components/ContactSummarySpread').then((m) => ({default: m.ContactLeftPage})),
+);
+const ContactRightPage = lazy(() =>
+  import('./components/ContactSummarySpread').then((m) => ({default: m.ContactRightPage})),
+);
+const JournalIndexDialog = lazy(() =>
+  import('./components/JournalIndexDialog').then((m) => ({default: m.JournalIndexDialog})),
+);
 const PrintSummaryModal = lazy(() =>
   import('./components/PrintSummaryModal').then((m) => ({default: m.PrintSummaryModal})),
 );
 const ProjectLightbox = lazy(() =>
   import('./components/ProjectLightbox').then((m) => ({default: m.ProjectLightbox})),
 );
-import {SkillsLeftPage, SkillsRightPage} from './components/SkillsAndStampsSpread';
-import {
-  WorkHistoryCompanyFlap,
-  WorkHistoryLeftPage,
-  WorkHistoryRightPage,
-} from './components/WorkHistorySpread';
-import {SEED_JOURNAL_DATA} from './data/seedJournal';
-import type {EngineeringProject, ProjectDomain} from './types/journal';
-import {computeWheelTurnDirection} from './utils/bookPhysics';
-import {formatJournalHash, parseJournalHash} from './utils/journalDeepLink';
 
 const PROJECT_START_PAGE = 4;
+
+const creamPaperFallback = <div className="paper-grain-cream h-full w-full" />;
+const coralPaperFallback = <div className="paper-grain-coral h-full w-full" />;
+const goldPaperFallback = <div className="paper-grain-gold h-full w-full" />;
+const cobaltPaperFallback = <div className="paper-grain-cobalt h-full w-full" />;
+const greenInsertFallback = <div className="paper-grain-insert-fast h-full w-full rounded-r-[18px]" />;
+
+function getProjectLeftFallback(projectIndex: number) {
+  const variant = (projectIndex - 1) % 4;
+  if (variant === 0) return cobaltPaperFallback;
+  if (variant === 1) return coralPaperFallback;
+  if (variant === 2) return goldPaperFallback;
+  return creamPaperFallback;
+}
 
 function getInitialRouteState() {
   const projects = SEED_JOURNAL_DATA.projects;
@@ -62,8 +104,6 @@ export default function App() {
   const jumpNonceRef = useRef(0);
 
   const [projectPickerOpen, setProjectPickerOpen] = useState(false);
-  const [indexSearch, setIndexSearch] = useState('');
-  const [indexDomain, setIndexDomain] = useState<ProjectDomain | 'All'>('All');
   const [fullSheetProject, setFullSheetProject] = useState<EngineeringProject | null>(
     initialRoute.sheetProject,
   );
@@ -75,58 +115,48 @@ export default function App() {
   }, [fullSheetProject]);
   const [printSummaryOpen, setPrintSummaryOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [isScrubbing, setIsScrubbing] = useState(false);
-  const [scrubTargetPage, setScrubTargetPage] = useState<number | null>(null);
-  const [hoverTickPage, setHoverTickPage] = useState<number | null>(null);
-  const scrubTrackRef = useRef<HTMLDivElement>(null);
+
   const indexBtnRef = useRef<HTMLButtonElement>(null);
-  const indexSearchInputRef = useRef<HTMLInputElement>(null);
-  const activeIndexItemRef = useRef<HTMLButtonElement>(null);
   const lastWheelTurnRef = useRef<number>(0);
   const toastTimerRef = useRef<number | null>(null);
+  const warmedImagesRef = useRef<Set<string>>(new Set());
 
   const projectStart = PROJECT_START_PAGE;
   const contactPage = projectStart + journalData.projects.length;
   const backCoverPage = contactPage + 1;
   const totalPages = backCoverPage + 1;
 
-  // Preload portrait eagerly; defer project lightbox photos to idle time so initial paint is fast
+  // Idle-warm fonts, portrait, and spread modules after initial cover paint without blocking FCP
   useEffect(() => {
-    const imgs: HTMLImageElement[] = [];
-    if (journalData.profile.portraitUrl) {
-      const portrait = new Image();
-      portrait.decoding = 'async';
-      portrait.referrerPolicy = 'no-referrer';
-      portrait.src = journalData.profile.portraitUrl;
-      imgs.push(portrait);
-    }
-
-    if (typeof document !== 'undefined' && document.fonts?.load) {
-      void document.fonts.load('700 20px "Kalam"');
-      void document.fonts.load('400 16px "Patrick Hand"');
-    }
-
     const idleWin = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: {timeout: number}) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-    const preloadProjects = () => {
-      const urls = new Set<string>();
-      for (const p of journalData.projects) {
-        if (p.imageUrl) urls.add(p.imageUrl);
+
+    const warmInitialChunksAndPortrait = () => {
+      if (typeof document !== 'undefined' && document.fonts?.load) {
+        void document.fonts.load('700 20px "Kalam"');
+        void document.fonts.load('400 16px "Patrick Hand"');
       }
-      urls.forEach((url) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.referrerPolicy = 'no-referrer';
-        img.src = url;
-        imgs.push(img);
-      });
+      if (journalData.profile.portraitUrl && !warmedImagesRef.current.has(journalData.profile.portraitUrl)) {
+        warmedImagesRef.current.add(journalData.profile.portraitUrl);
+        const portrait = new Image();
+        portrait.decoding = 'async';
+        portrait.referrerPolicy = 'no-referrer';
+        portrait.src = journalData.profile.portraitUrl;
+      }
+
+      const nav = navigator as Navigator & {connection?: {saveData?: boolean}};
+      if (nav.connection?.saveData) return;
+
+      void import('./components/IntroSpread');
+      void import('./components/WorkHistorySpread');
+      void import('./components/SkillsAndStampsSpread');
     };
 
     const idleId = idleWin.requestIdleCallback
-      ? idleWin.requestIdleCallback(preloadProjects, {timeout: 2000})
-      : window.setTimeout(preloadProjects, 900);
+      ? idleWin.requestIdleCallback(warmInitialChunksAndPortrait, {timeout: 1200})
+      : window.setTimeout(warmInitialChunksAndPortrait, 350);
 
     return () => {
       if (idleWin.cancelIdleCallback) {
@@ -134,9 +164,64 @@ export default function App() {
       } else {
         window.clearTimeout(idleId);
       }
-      imgs.length = 0;
     };
-  }, [journalData.profile.portraitUrl, journalData.projects]);
+  }, [journalData.profile.portraitUrl]);
+
+  // Warm remaining spread code & nearby project lightbox photos only once user enters the book
+  useEffect(() => {
+    if (pageIndex === 0) return;
+
+    const nav = navigator as Navigator & {connection?: {saveData?: boolean}};
+    const saveData = Boolean(nav.connection?.saveData);
+    const isNarrowViewport = typeof window !== 'undefined' && window.innerWidth < 960;
+
+    void import('./components/ProjectSpread');
+    void import('./components/ContactSummarySpread');
+
+    if (saveData) return;
+
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: {timeout: number}) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const preloadProjects = () => {
+      const urls: string[] = [];
+      if (isNarrowViewport) {
+        // On mobile/narrow devices, keep decoded WebP bitmap memory tight: only prefetch current & next project image
+        const pIdx = Math.max(0, pageIndex - projectStart);
+        const curr = journalData.projects[pIdx];
+        const next = journalData.projects[pIdx + 1];
+        if (curr?.imageUrl) urls.push(curr.imageUrl);
+        if (next?.imageUrl) urls.push(next.imageUrl);
+      } else {
+        for (const p of journalData.projects) {
+          if (p.imageUrl) urls.push(p.imageUrl);
+        }
+      }
+
+      for (const url of urls) {
+        if (warmedImagesRef.current.has(url)) continue;
+        warmedImagesRef.current.add(url);
+        const img = new Image();
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        img.src = url;
+      }
+    };
+
+    const idleId = idleWin.requestIdleCallback
+      ? idleWin.requestIdleCallback(preloadProjects, {timeout: 1500})
+      : window.setTimeout(preloadProjects, 500);
+
+    return () => {
+      if (idleWin.cancelIdleCallback) {
+        idleWin.cancelIdleCallback(idleId);
+      } else {
+        window.clearTimeout(idleId);
+      }
+    };
+  }, [journalData.projects, pageIndex, projectStart]);
 
   // Keep URL hash synchronized with active page & Full Tech Sheet
   useEffect(() => {
@@ -176,16 +261,6 @@ export default function App() {
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, [journalData.projects, projectStart, totalPages]);
-
-  // Auto-scroll active project into view & focus search box when opening the Index popover
-  useEffect(() => {
-    if (!projectPickerOpen) return;
-    activeIndexItemRef.current?.scrollIntoView({block: 'nearest'});
-    const raf = requestAnimationFrame(() => {
-      indexSearchInputRef.current?.focus({preventScroll: true});
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [projectPickerOpen]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -264,6 +339,12 @@ export default function App() {
     [backCoverPage, pageIndex],
   );
 
+  const handleScrubToPage = useCallback((target: number) => {
+    setProjectPickerOpen(false);
+    jumpNonceRef.current += 1;
+    setJumpRequest({targetPage: target, nonce: jumpNonceRef.current});
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (fullSheetProject || printSummaryOpen) return;
@@ -337,6 +418,20 @@ export default function App() {
     if (projectPickerOpen || fullSheetProject || printSummaryOpen) return;
     jumpDirect(0, 'directCover');
   }, [fullSheetProject, jumpDirect, printSummaryOpen, projectPickerOpen]);
+  const handleOpenPrintSummary = useCallback(() => setPrintSummaryOpen(true), []);
+  const handleToggleIndex = useCallback(() => setProjectPickerOpen((v) => !v), []);
+  const handleCloseIndex = useCallback((restoreFocus = false) => {
+    setProjectPickerOpen(false);
+    if (restoreFocus) indexBtnRef.current?.focus();
+  }, []);
+  const handleCloseIndexPlain = useCallback(() => setProjectPickerOpen(false), []);
+  const handleCopyCurrentUrl = useCallback(() => {
+    void copyShareUrl();
+  }, [copyShareUrl]);
+  const handleOpenPrintFromIndex = useCallback(() => {
+    setProjectPickerOpen(false);
+    setPrintSummaryOpen(true);
+  }, []);
 
   const jumpToProject = useCallback(
     (project: EngineeringProject) => {
@@ -373,86 +468,49 @@ export default function App() {
     [backCoverPage, contactPage, journalData.projects],
   );
 
-  const clientXToPage = useCallback(
-    (clientX: number) => {
-      const track = scrubTrackRef.current;
-      if (!track) return pageIndex;
-      const rect = track.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      return Math.round(ratio * backCoverPage);
-    },
-    [backCoverPage, pageIndex],
-  );
-
-  const requestAnimatedScrub = useCallback(
-    (target: number) => {
-      setScrubTargetPage(target);
-      setProjectPickerOpen(false);
-      jumpNonceRef.current += 1;
-      setJumpRequest({targetPage: target, nonce: jumpNonceRef.current});
-    },
-    [],
-  );
-
-  const handleScrubPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      e.stopPropagation();
-      setIsScrubbing(true);
-      e.currentTarget.setPointerCapture(e.pointerId);
-      requestAnimatedScrub(clientXToPage(e.clientX));
-    },
-    [clientXToPage, requestAnimatedScrub],
-  );
-
-  const handleScrubPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      const p = clientXToPage(e.clientX);
-      setHoverTickPage(p);
-      if (!isScrubbing) return;
-      e.stopPropagation();
-      if (p !== scrubTargetPage) {
-        requestAnimatedScrub(p);
-      }
-    },
-    [clientXToPage, isScrubbing, requestAnimatedScrub, scrubTargetPage],
-  );
-
-  const handleScrubPointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    setIsScrubbing(false);
-    setScrubTargetPage(null);
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Ignore
-    }
-  }, []);
-
-  const handleScrubPointerLeave = useCallback(() => {
-    if (!isScrubbing) {
-      setHoverTickPage(null);
-    }
-  }, [isScrubbing]);
-
   const renderLeft = useCallback(
     (idx: number) => {
       if (idx === 0) return null;
-      if (idx === 1) return <IntroLeftPage data={journalData} />;
-      if (idx === 2) return <WorkHistoryLeftPage data={journalData} />;
-      if (idx === 3) return <SkillsLeftPage data={journalData} />;
+      if (idx === 1) {
+        return (
+          <Suspense fallback={creamPaperFallback}>
+            <IntroLeftPage data={journalData} />
+          </Suspense>
+        );
+      }
+      if (idx === 2) {
+        return (
+          <Suspense fallback={coralPaperFallback}>
+            <WorkHistoryLeftPage data={journalData} />
+          </Suspense>
+        );
+      }
+      if (idx === 3) {
+        return (
+          <Suspense fallback={goldPaperFallback}>
+            <SkillsLeftPage data={journalData} />
+          </Suspense>
+        );
+      }
       const pIdx = idx - projectStart;
       if (pIdx >= 0 && pIdx < journalData.projects.length) {
+        const proj = journalData.projects[pIdx];
         return (
-          <ProjectLeftPage
-            project={journalData.projects[pIdx]}
-            totalProjects={journalData.projects.length}
-            spreadNumber={idx}
-          />
+          <Suspense fallback={getProjectLeftFallback(proj.index)}>
+            <ProjectLeftPage
+              project={proj}
+              totalProjects={journalData.projects.length}
+              spreadNumber={idx}
+            />
+          </Suspense>
         );
       }
       if (idx === contactPage) {
-        return <ContactLeftPage data={journalData} spreadNumber={contactPage} />;
+        return (
+          <Suspense fallback={creamPaperFallback}>
+            <ContactLeftPage data={journalData} spreadNumber={contactPage} />
+          </Suspense>
+        );
       }
       if (idx === backCoverPage) {
         return (
@@ -473,25 +531,35 @@ export default function App() {
       if (idx === 0) {
         return <FrontCoverPage profile={journalData.profile} onOpen={handleFlipNext} />;
       }
-      if (idx === 1) return <IntroRightPage data={journalData} onNext={handleFlipNext} />;
+      if (idx === 1) {
+        return (
+          <Suspense fallback={creamPaperFallback}>
+            <IntroRightPage data={journalData} onNext={handleFlipNext} />
+          </Suspense>
+        );
+      }
       if (idx === 2) {
         return (
-          <WorkHistoryRightPage
-            data={journalData}
-            activeExpId={activeExpId}
-            onSelectExpId={setActiveExpId}
-            onNext={handleFlipNext}
-          />
+          <Suspense fallback={creamPaperFallback}>
+            <WorkHistoryRightPage
+              data={journalData}
+              activeExpId={activeExpId}
+              onSelectExpId={setActiveExpId}
+              onNext={handleFlipNext}
+            />
+          </Suspense>
         );
       }
       if (idx === 3) {
         return (
-          <SkillsRightPage
-            data={journalData}
-            selectedSealId={selectedSealId}
-            onSelectSealId={setSelectedSealId}
-            onNext={handleFlipNext}
-          />
+          <Suspense fallback={creamPaperFallback}>
+            <SkillsRightPage
+              data={journalData}
+              selectedSealId={selectedSealId}
+              onSelectSealId={setSelectedSealId}
+              onNext={handleFlipNext}
+            />
+          </Suspense>
         );
       }
       const pIdx = idx - projectStart;
@@ -499,24 +567,28 @@ export default function App() {
         const nextProj =
           pIdx + 1 < journalData.projects.length ? journalData.projects[pIdx + 1] : null;
         return (
-          <ProjectRightPage
-            project={journalData.projects[pIdx]}
-            totalProjects={journalData.projects.length}
-            nextProject={nextProj}
-            onPrev={handleFlipPrev}
-            onNext={handleFlipNext}
-            onOpenFullSheet={setFullSheetProject}
-          />
+          <Suspense fallback={creamPaperFallback}>
+            <ProjectRightPage
+              project={journalData.projects[pIdx]}
+              totalProjects={journalData.projects.length}
+              nextProject={nextProj}
+              onPrev={handleFlipPrev}
+              onNext={handleFlipNext}
+              onOpenFullSheet={setFullSheetProject}
+            />
+          </Suspense>
         );
       }
       if (idx === contactPage) {
         return (
-          <ContactRightPage
-            data={journalData}
-            onDownloadCard={handleDownloadCard}
-            onOpenPrintSummary={() => setPrintSummaryOpen(true)}
-            onNext={handleFlipNext}
-          />
+          <Suspense fallback={creamPaperFallback}>
+            <ContactRightPage
+              data={journalData}
+              onDownloadCard={handleDownloadCard}
+              onOpenPrintSummary={handleOpenPrintSummary}
+              onNext={handleFlipNext}
+            />
+          </Suspense>
         );
       }
       return null;
@@ -527,8 +599,8 @@ export default function App() {
       handleDownloadCard,
       handleFlipNext,
       handleFlipPrev,
+      handleOpenPrintSummary,
       journalData,
-      jumpToProject,
       selectedSealId,
     ],
   );
@@ -537,11 +609,13 @@ export default function App() {
     () => ({
       pageIndex: 2,
       content: (
-        <WorkHistoryCompanyFlap
-          data={journalData}
-          activeExpId={activeExpId}
-          onSelectExpId={setActiveExpId}
-        />
+        <Suspense fallback={greenInsertFallback}>
+          <WorkHistoryCompanyFlap
+            data={journalData}
+            activeExpId={activeExpId}
+            onSelectExpId={setActiveExpId}
+          />
+        </Suspense>
       ),
     }),
     [activeExpId, journalData],
@@ -553,30 +627,6 @@ export default function App() {
       ? journalData.projects[activeProjectIndex]
       : null;
 
-  const availableDomains = useMemo(() => {
-    const set = new Set<ProjectDomain>();
-    for (const p of journalData.projects) set.add(p.domain);
-    return Array.from(set);
-  }, [journalData.projects]);
-
-  const filteredIndexProjects = useMemo(() => {
-    const q = indexSearch.trim().toLowerCase();
-    return journalData.projects
-      .filter((p) => {
-        if (indexDomain !== 'All' && p.domain !== indexDomain) return false;
-        if (!q) return true;
-        return (
-          p.title.toLowerCase().includes(q) ||
-          p.primaryMcu.toLowerCase().includes(q) ||
-          p.domain.toLowerCase().includes(q) ||
-          `#${String(p.index).padStart(2, '0')}`.includes(q) ||
-          p.technologies.some((t) => t.toLowerCase().includes(q)) ||
-          p.firmware.some((f) => f.toLowerCase().includes(q))
-        );
-      })
-      .sort((a, b) => a.index - b.index);
-  }, [indexDomain, indexSearch, journalData.projects]);
-
   return (
     <div className="relative min-h-screen w-full select-none">
       {/* Top-Center Minimal Index Button on desktop covers (mobile uses always-available Index button in bottom bar) */}
@@ -585,9 +635,9 @@ export default function App() {
           <button
             ref={indexBtnRef}
             type="button"
-            onClick={() => setProjectPickerOpen((v) => !v)}
+            onClick={handleToggleIndex}
             aria-expanded={projectPickerOpen}
-            className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#edd09c]/38 bg-[#120a05]/72 px-5 py-1.5 font-cover-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#f7ebd4] backdrop-blur-xl shadow-[0_10px_28px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,244,216,0.22),inset_0_-1px_0_rgba(0,0,0,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f4d9a6]/68 hover:bg-[#22140a]/88 hover:text-[#fff8ea] hover:shadow-[0_14px_32px_rgba(0,0,0,0.5),0_0_20px_rgba(240,198,120,0.16)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#edd09c]/75"
+            className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#edd09c]/38 bg-[#120a05]/72 px-5 py-1.5 font-cover-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#f7ebd4] backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,244,216,0.22),inset_0_-1px_0_rgba(0,0,0,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f4d9a6]/68 hover:bg-[#22140a]/88 hover:text-[#fff8ea] hover:shadow-[0_14px_32px_rgba(0,0,0,0.5),0_0_20px_rgba(240,198,120,0.16)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#edd09c]/75"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#edd09c]/85 shadow-[0_0_6px_rgba(240,202,130,0.65)]" />
             <span>Index</span>
@@ -631,204 +681,28 @@ export default function App() {
         rightFlap={workHistoryRightFlap}
         projectStartPage={projectStart}
         contactPage={contactPage}
-        onJumpToPage={(target) => jumpDirect(target)}
+        onJumpToPage={jumpDirect}
       />
 
-      {/* Click-Outside Dismissal Backdrop for Index Popover */}
+      {/* Quick-Jump Section & Searchable Project Index Popover (lazy-loaded on open) */}
       {projectPickerOpen ? (
-        <div
-          aria-hidden="true"
-          data-testid="index-backdrop"
-          onClick={() => setProjectPickerOpen(false)}
-          className="fixed inset-0 z-[45] bg-black/25"
-        />
-      ) : null}
-
-      {/* Quick-Jump Section & Searchable Project Index Popover */}
-      {projectPickerOpen ? (
-        <div
-          role="dialog"
-          aria-label="Jump to journal page"
-          className="paper-grain-cream fixed inset-x-0 top-[4.5rem] z-50 mx-auto w-[calc(100%-2rem)] max-w-3xl rounded-2xl border border-[#BFAF93] p-4 text-[#1D1E1C] shadow-[0_24px_60px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,253,248,0.85)]"
-        >
-          <div className="mb-3 flex items-center justify-between border-b border-[#DED4C4] pb-2">
-            <span className="font-mono-tech text-[13.5px] font-semibold tracking-wider text-[#472B1A]">
-              JUMP TO PAGE (1–{totalPages})
-            </span>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setProjectPickerOpen(false);
-                  setPrintSummaryOpen(true);
-                }}
-                aria-label="Open print summary dossier"
-                className="inline-flex items-center gap-1 font-mono-tech text-[13px] text-[#5E4A36] hover:text-[#1E1A16]"
-              >
-                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Print Summary</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void copyShareUrl()}
-                aria-label="Copy link to current page"
-                className="inline-flex items-center gap-1 font-mono-tech text-[13px] text-[#5E4A36] hover:text-[#1E1A16]"
-              >
-                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Copy link
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setProjectPickerOpen(false);
-                  indexBtnRef.current?.focus();
-                }}
-                aria-label="Close journal index"
-                className="inline-flex items-center gap-1 font-mono-tech text-[13.5px] text-[#7A6B5C] hover:text-[#1E1A16]"
-              >
-                Close <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mb-2.5 flex flex-wrap gap-1.5">
-            {[
-              {label: 'Cover', target: 0},
-              {label: 'Intro', target: 1},
-              {label: 'Work History', target: 2},
-              {label: 'Skills & Stamps', target: 3},
-              {label: 'Contact', target: contactPage},
-              {label: 'Back Cover', target: backCoverPage},
-            ].map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => jumpDirect(item.target)}
-                className={`rounded-full px-3 py-1 font-mono-tech text-[13.5px] transition-colors ${
-                  pageIndex === item.target
-                    ? 'bg-[#472B1A] font-semibold text-[#FBF4E8]'
-                    : 'bg-[#F4EEE7] text-[#3A2B20] hover:bg-[#E8DDD1]'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="mb-2.5 space-y-2 border-t border-[#EDE6DC] pt-2.5">
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#7A6B5C]"
-                aria-hidden="true"
-              />
-              <input
-                ref={indexSearchInputRef}
-                type="text"
-                role="searchbox"
-                value={indexSearch}
-                onChange={(e) => setIndexSearch(e.target.value)}
-                placeholder="Search projects by title, MCU, stack, or #…"
-                aria-label="Search projects"
-                className="w-full rounded-lg border border-[#DFD6CB] bg-[#FAF7F2] py-1.5 pr-8 pl-8 font-mono-tech text-[13.5px] text-[#1E1A16] placeholder:text-[#8F8173] focus:border-[#472B1A] focus:outline-none"
-              />
-              {indexSearch ? (
-                <button
-                  type="button"
-                  onClick={() => setIndexSearch('')}
-                  aria-label="Clear search"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[#7A6B5C] hover:text-[#1E1A16]"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap gap-1">
-              <button
-                type="button"
-                onClick={() => setIndexDomain('All')}
-                className={`rounded-full px-2.5 py-0.5 font-mono-tech text-[12.5px] transition-colors ${
-                  indexDomain === 'All'
-                    ? 'bg-[#472B1A] text-[#FBF4E8]'
-                    : 'bg-[#F4EEE7] text-[#4A3B2E] hover:bg-[#E8DDD1]'
-                }`}
-              >
-                All ({journalData.projects.length})
-              </button>
-              {availableDomains.map((dom) => (
-                <button
-                  key={dom}
-                  type="button"
-                  onClick={() => setIndexDomain(dom)}
-                  className={`rounded-full px-2.5 py-0.5 font-mono-tech text-[12.5px] transition-colors ${
-                    indexDomain === dom
-                      ? 'bg-[#472B1A] text-[#FBF4E8]'
-                      : 'bg-[#F4EEE7] text-[#4A3B2E] hover:bg-[#E8DDD1]'
-                  }`}
-                >
-                  {dom}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid max-h-56 grid-cols-1 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-2">
-            {filteredIndexProjects.length > 0 ? (
-              filteredIndexProjects.map((p) => {
-                const arrIdx = journalData.projects.findIndex((item) => item.id === p.id);
-                const target = projectStart + (arrIdx === -1 ? 0 : arrIdx);
-                const isCurr = pageIndex === target;
-                return (
-                  <button
-                    key={p.id}
-                    ref={isCurr ? activeIndexItemRef : undefined}
-                    type="button"
-                    onClick={() => jumpDirect(target)}
-                    className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-[14px] transition-colors ${
-                      isCurr
-                        ? 'bg-[#472B1A] font-semibold text-[#FBF4E8]'
-                        : 'bg-[#F8F4EF] text-[#1E1A16] hover:bg-[#ECE3D8]'
-                    }`}
-                  >
-                    <span className="min-w-0 truncate">
-                      #{String(p.index).padStart(2, '0')} · {p.title}
-                    </span>
-                    <span className="max-w-[40%] shrink-0 truncate font-mono-tech text-[12px] opacity-75">
-                      {p.primaryMcu}
-                    </span>
-                  </button>
-                );
-              })
-            ) : (
-              <div className="col-span-full flex flex-col items-center justify-center gap-2 py-6 text-center">
-                <p className="font-mono-tech text-[14px] text-[#6B5A49]">
-                  No matching projects found.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIndexSearch('');
-                    setIndexDomain('All');
-                  }}
-                  className="rounded-full bg-[#472B1A] px-3 py-1 font-mono-tech text-[12.5px] text-[#FBF4E8] hover:bg-[#5E3A24]"
-                >
-                  Clear filters
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-[#EDE6DC] pt-2 font-mono-tech text-[12.5px] text-[#6B5A49]">
-            <span className="hidden sm:inline">
-              / Search · ← → Turn pages · Esc Close
-            </span>
-            <span className="ml-auto">
-              {activeProject
-                ? `Viewing Project #${String(activeProject.index).padStart(2, '0')} of ${journalData.projects.length}`
-                : getPageLabel(pageIndex)}
-            </span>
-          </div>
-        </div>
+        <Suspense fallback={null}>
+          <JournalIndexDialog
+            open={projectPickerOpen}
+            pageIndex={pageIndex}
+            totalPages={totalPages}
+            projectStart={projectStart}
+            contactPage={contactPage}
+            backCoverPage={backCoverPage}
+            projects={journalData.projects}
+            activeProject={activeProject}
+            getPageLabel={getPageLabel}
+            onJumpDirect={jumpDirect}
+            onCopyShareUrl={handleCopyCurrentUrl}
+            onOpenPrintSummary={handleOpenPrintFromIndex}
+            onClose={handleCloseIndex}
+          />
+        </Suspense>
       ) : null}
 
       {lightboxEverOpened ? (
@@ -857,163 +731,21 @@ export default function App() {
         </Suspense>
       ) : null}
 
-      {/* Draggable Bottom Page Scroll / Scrubber Line with Mobile Prev/Next Buttons */}
-      <nav
-        aria-label="Journal page scroll bar"
-        className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 sm:bottom-4 sm:px-6"
-      >
-        {(() => {
-          const displayPage = isScrubbing && scrubTargetPage !== null ? scrubTargetPage : pageIndex;
-          const displayRatio = (displayPage / Math.max(1, backCoverPage)) * 100;
-          const tooltipPage = isScrubbing
-            ? displayPage
-            : hoverTickPage !== null
-              ? hoverTickPage
-              : null;
-          const tooltipRatio =
-            tooltipPage !== null ? (tooltipPage / Math.max(1, backCoverPage)) * 100 : 0;
-
-          return (
-            <div className="pointer-events-auto relative flex w-full max-w-[548px] items-center gap-2 rounded-full border border-[#ebd09c]/32 bg-[#120a05]/76 px-2.5 py-1.5 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.46),inset_0_1px_0_rgba(255,244,218,0.18),inset_0_-1px_0_rgba(0,0,0,0.4)] opacity-95 transition-all duration-200 hover:border-[#f2d6a0]/56 hover:bg-[#1a0f08]/88 hover:opacity-100 focus-within:border-[#f2d6a0]/56 focus-within:bg-[#1a0f08]/88 focus-within:opacity-100 md:gap-3.5 md:bg-[#120a05]/64 md:px-4.5 md:py-2 md:opacity-82">
-              <button
-                type="button"
-                onClick={handleFlipPrev}
-                disabled={pageIndex <= 0}
-                aria-label="Previous page"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e6c999]/30 bg-[#24160b]/82 text-[#f0dec0] transition-colors hover:bg-[#362010] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 lg:hidden"
-              >
-                <ChevronLeft className="h-4.5 w-4.5" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setProjectPickerOpen((v) => !v)}
-                aria-expanded={projectPickerOpen}
-                aria-label="Open journal index"
-                className="flex h-10 shrink-0 items-center gap-1 rounded-full border border-[#e6c999]/30 bg-[#24160b]/82 px-2.5 font-mono-tech text-[12px] font-medium tracking-[0.06em] text-[#f4e4c7] transition-colors hover:bg-[#362010] active:scale-95 min-[960px]:hidden"
-              >
-                <List className="h-3.5 w-3.5 text-[#e3c48e]" aria-hidden="true" />
-                <span>Index</span>
-              </button>
-
-              <span className="hidden w-4 shrink-0 font-mono-tech text-[12px] font-medium text-[#e8d5b5]/78 md:inline">
-                1
-              </span>
-
-              <div
-                ref={scrubTrackRef}
-                role="slider"
-                tabIndex={0}
-                aria-label="Scroll through journal pages"
-                aria-valuemin={1}
-                aria-valuemax={totalPages}
-                aria-valuenow={displayPage + 1}
-                aria-valuetext={getPageLabel(displayPage)}
-                data-testid="page-scroll-slider"
-                onPointerDown={handleScrubPointerDown}
-                onPointerMove={handleScrubPointerMove}
-                onPointerUp={handleScrubPointerUp}
-                onPointerCancel={handleScrubPointerUp}
-                onPointerLeave={handleScrubPointerLeave}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    triggerFlip('next');
-                  } else if (e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    triggerFlip('prev');
-                  } else if (e.key === 'Home') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    jumpDirect(0);
-                  } else if (e.key === 'End') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    jumpDirect(backCoverPage);
-                  }
-                }}
-                className="relative flex h-10 flex-1 cursor-pointer touch-none items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3c48e]/60 md:h-6"
-              >
-                {/* Live hover / drag tooltip dynamically anchored inside the bar bounds */}
-                {tooltipPage !== null ? (
-                  <div
-                    style={{
-                      left: `${tooltipRatio.toFixed(2)}%`,
-                      transform: `translateX(-${tooltipRatio.toFixed(1)}%)`,
-                    }}
-                    className="pointer-events-none absolute -top-9 max-w-[260px] truncate whitespace-nowrap rounded-full border border-[#d9b882]/25 bg-[#23150b]/92 px-3 py-1 font-mono-tech text-[12px] font-medium text-[#f6e8cf] shadow-md backdrop-blur-sm"
-                  >
-                    {tooltipPage + 1} · {getPageLabel(tooltipPage)}
-                  </div>
-                ) : null}
-
-                {/* Base track line */}
-                <div className="h-[2px] w-full rounded-full bg-[#e6c999]/20" />
-
-                {/* Individual page tick marks (taller major marks for section starts) */}
-                <div
-                  aria-hidden="true"
-                  data-testid="page-scroll-marks"
-                  className="pointer-events-none absolute inset-0"
-                >
-                  {Array.from({length: totalPages}, (_, idx) => {
-                    const pct = (idx / Math.max(1, backCoverPage)) * 100;
-                    const isMajor =
-                      idx === 0 ||
-                      idx === 1 ||
-                      idx === 2 ||
-                      idx === 3 ||
-                      idx === contactPage ||
-                      idx === backCoverPage;
-                    const isPassed = idx <= displayPage;
-                    return (
-                      <span
-                        key={idx}
-                        style={{left: `${pct.toFixed(3)}%`}}
-                        className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors ${
-                          isMajor
-                            ? `h-3 w-[1.5px] ${isPassed ? 'bg-[#ebd0a0]/85' : 'bg-[#e6c999]/40'}`
-                            : `hidden h-1.5 w-px sm:block ${isPassed ? 'bg-[#ebd0a0]/45' : 'bg-[#e6c999]/18'}`
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Warm brass progress fill */}
-                <div
-                  style={{width: `${displayRatio.toFixed(2)}%`}}
-                  className="pointer-events-none absolute left-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#b8843f] via-[#e4bc78] to-[#fff0cc] shadow-[0_0_10px_rgba(240,204,136,0.48)]"
-                />
-
-                {/* Draggable thumb handle */}
-                <div
-                  style={{left: `${displayRatio.toFixed(2)}%`}}
-                  className={`pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-[#fff7e8]/90 bg-gradient-to-b from-[#fff2d4] to-[#c9954b] ring-2 ring-[#120a05]/85 shadow-[0_2px_10px_rgba(0,0,0,0.6),0_0_10px_rgba(245,208,136,0.4)] transition-transform ${
-                    isScrubbing ? 'scale-125 cursor-grabbing' : 'cursor-grab hover:scale-115'
-                  }`}
-                />
-              </div>
-
-              <span className="w-11 shrink-0 text-right font-cover-mono text-[11px] font-medium tracking-[0.06em] text-[#f0dec0]/88 tabular-nums">
-                {pageIndex + 1}/{totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={handleFlipNext}
-                disabled={pageIndex >= backCoverPage}
-                aria-label="Next page"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e6c999]/30 bg-[#24160b]/82 text-[#f0dec0] transition-colors hover:bg-[#362010] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 lg:hidden"
-              >
-                <ChevronRight className="h-4.5 w-4.5" aria-hidden="true" />
-              </button>
-            </div>
-          );
-        })()}
-      </nav>
+      {/* Isolated Bottom Scrubber Bar & Mobile Drawer */}
+      <JournalScrubber
+        pageIndex={pageIndex}
+        backCoverPage={backCoverPage}
+        totalPages={totalPages}
+        contactPage={contactPage}
+        projectPickerOpen={projectPickerOpen}
+        getPageLabel={getPageLabel}
+        onFlipPrev={handleFlipPrev}
+        onFlipNext={handleFlipNext}
+        onJumpDirect={jumpDirect}
+        onScrubToPage={handleScrubToPage}
+        onToggleIndex={handleToggleIndex}
+        onCloseIndex={handleCloseIndexPlain}
+      />
 
       {/* Single shared SVG pencil wobble filter referenced by .pencil-sketch-layer */}
       <svg

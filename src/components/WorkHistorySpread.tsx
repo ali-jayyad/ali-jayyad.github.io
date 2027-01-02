@@ -1,4 +1,5 @@
 import {ArrowUpRight} from 'lucide-react';
+import {memo} from 'react';
 import type {JournalData} from '../types/journal';
 
 function shortRoleLabel(role: string): string {
@@ -16,7 +17,7 @@ function tenureWeight(period: string): number {
   return 1;
 }
 
-export function WorkHistoryLeftPage({data}: {data: JournalData}) {
+export const WorkHistoryLeftPage = memo(function WorkHistoryLeftPage({data}: {data: JournalData}) {
   return (
     <div className="paper-grain-coral relative flex h-full w-full flex-col overflow-hidden px-5 py-5 text-[#1D1E1C] max-[959px]:h-auto max-[959px]:overflow-visible max-[959px]:px-4 max-[959px]:py-4 sm:px-7 sm:py-6">
       <div className="flex-1 min-h-0 overflow-y-auto journal-page-scroll pr-1 max-[959px]:overflow-visible">
@@ -69,12 +70,12 @@ export function WorkHistoryLeftPage({data}: {data: JournalData}) {
       </div>
     </div>
   );
-}
+});
 
 /**
  * Half-page fold-out company list insert hinged to the right edge of the Work History spread.
  */
-export function WorkHistoryCompanyFlap({
+export const WorkHistoryCompanyFlap = memo(function WorkHistoryCompanyFlap({
   data,
   activeExpId,
   onSelectExpId,
@@ -188,9 +189,9 @@ export function WorkHistoryCompanyFlap({
       </div>
     </div>
   );
-}
+});
 
-export function WorkHistoryRightPage({
+export const WorkHistoryRightPage = memo(function WorkHistoryRightPage({
   data,
   activeExpId,
   onSelectExpId,
@@ -323,4 +324,4 @@ export function WorkHistoryRightPage({
       </div>
     </div>
   );
-}
+});

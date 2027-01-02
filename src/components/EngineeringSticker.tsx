@@ -1,4 +1,4 @@
-import type {CSSProperties} from 'react';
+import {type CSSProperties, memo} from 'react';
 import type {JournalSeal} from '../types/journal';
 import {SketchMotifSvg} from './SketchMotifSvg';
 
@@ -299,7 +299,7 @@ function patternStyle(pattern: StickyNoteConfig['pattern']): CSSProperties | und
   }
 }
 
-export function EngineeringSticker({
+export const EngineeringSticker = memo(function EngineeringSticker({
   seal,
   isSelected,
   onSelect,
@@ -449,4 +449,4 @@ export function EngineeringSticker({
       </div>
     </button>
   );
-}
+});

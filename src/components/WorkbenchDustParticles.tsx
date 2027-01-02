@@ -58,6 +58,8 @@ export interface WorkbenchDustParticlesProps {
   inFront: boolean;
   lampOn?: boolean;
   lampLiveRef?: React.MutableRefObject<LampLiveState>;
+  /** Pauses canvas redraws mid-flip so 100% of GPU/CPU budget serves smooth 3D page curls. */
+  paused?: boolean;
 }
 
 /**
@@ -69,10 +71,20 @@ export const WorkbenchDustParticles = memo(function WorkbenchDustParticles({
   inFront,
   lampOn = true,
   lampLiveRef,
+  paused = false,
 }: WorkbenchDustParticlesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lampOnRef = useRef(lampOn);
   lampOnRef.current = lampOn;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const resumeLoopRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (!paused) {
+      resumeLoopRef.current?.();
+    }
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -310,36 +322,56 @@ export const WorkbenchDustParticles = memo(function WorkbenchDustParticles({
     let rafId = 0;
     let lastTime = performance.now();
     let hidden = document.hidden;
+    const minFrameMs = isDesktop ? 0 : 32;
 
     const tick = (now: number) => {
-      if (hidden) return;
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      rafId = 0;
+      if (hidden || pausedRef.current) return;
+      const elapsedMs = now - lastTime;
+      if (minFrameMs > 0 && elapsedMs < minFrameMs) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(0.06, Math.max(0.001, elapsedMs / 1000));
       lastTime = now;
       drawFrame(now * 0.001, dt, true);
       rafId = requestAnimationFrame(tick);
     };
 
+    const ensureRunning = () => {
+      if (!hidden && !pausedRef.current && !rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    resumeLoopRef.current = ensureRunning;
+
     const onVisibility = () => {
       hidden = document.hidden;
       if (!hidden) {
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
-      } else {
+        ensureRunning();
+      } else if (rafId) {
         cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     };
 
     window.addEventListener('resize', resize, {passive: true});
-    window.addEventListener('pointermove', onPointerMove, {passive: true});
-    document.addEventListener('pointerleave', onPointerLeave);
+    if (isDesktop) {
+      window.addEventListener('pointermove', onPointerMove, {passive: true});
+      document.addEventListener('pointerleave', onPointerLeave);
+    }
     document.addEventListener('visibilitychange', onVisibility);
-    rafId = requestAnimationFrame(tick);
+    ensureRunning();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      resumeLoopRef.current = null;
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onPointerMove);
-      document.removeEventListener('pointerleave', onPointerLeave);
+      if (isDesktop) {
+        window.removeEventListener('pointermove', onPointerMove);
+        document.removeEventListener('pointerleave', onPointerLeave);
+      }
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [isDesktop]);

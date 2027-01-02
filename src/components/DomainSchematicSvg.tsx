@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import type {ProjectDomain, SealMotif} from '../types/journal';
 import {MotifGlyph} from './EngineeringSealSvg';
 
@@ -137,7 +138,7 @@ function DomainSchematicTrace({
   }
 }
 
-export function DomainSchematicSvg({
+export const DomainSchematicSvg = memo(function DomainSchematicSvg({
   domain,
   accent,
   primaryMcu,
@@ -207,4 +208,4 @@ export function DomainSchematicSvg({
       ) : null}
     </div>
   );
-}
+});

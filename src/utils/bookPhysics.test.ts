@@ -8,10 +8,17 @@ import {
   computeFlipStepDurationMs,
   computeFlipStripKinematics,
   computeHoverPose,
+  computeMobileBoundaryPullOffset,
+  computeMobileCoverFlipKinematics,
+  computeMobileTiltSheen,
   computeNextFlipStepPage,
   computePageTurnVelocityBoost,
   computeSmoothPaperCurve,
+  computeVerticalPaperCurve,
   computeWheelTurnDirection,
+  computeWholeBookTurnPose,
+  resolveJumpMode,
+  shouldStartMobileVerticalSwipe,
   stepPageTurnSpring,
 } from './bookPhysics';
 
@@ -264,4 +271,189 @@ test('computeSmoothPaperCurve supports 12/8-strip resolution, traveling bend wav
   const totalCalmCurl = calm.deltaAngles.reduce((acc, a) => acc + Math.abs(a), 0);
   const totalBriskCurl = brisk.deltaAngles.reduce((acc, a) => acc + Math.abs(a), 0);
   assert.ok(totalBriskCurl > totalCalmCurl);
+});
+
+test('computeMobileCoverFlipKinematics hinges Front Cover on top wire binding and flips upward/downward', () => {
+  const frontOpenStart = computeMobileCoverFlipKinematics({
+    direction: 'next',
+    progress: 0,
+  });
+  const frontOpenMid = computeMobileCoverFlipKinematics({
+    direction: 'next',
+    progress: 0.25,
+  });
+  const frontOpenPastFade = computeMobileCoverFlipKinematics({
+    direction: 'next',
+    progress: 0.995,
+  });
+  const frontOpenPast90 = computeMobileCoverFlipKinematics({
+    direction: 'next',
+    progress: 0.85,
+  });
+  assert.equal(frontOpenStart.hingeSide, 'top');
+  assert.equal(frontOpenStart.angleDeg, 0);
+  assert.equal(frontOpenStart.shadowOrigin, 'top center');
+  assert.equal(frontOpenStart.liftZ, 4.5);
+  assert.equal(frontOpenStart.edgeSpecOpacity, 0);
+  assert.equal(frontOpenMid.hingeSide, 'top');
+  assert.equal(frontOpenMid.angleDeg, 45);
+  assert.equal(frontOpenMid.edgeFade, 1);
+  assert.equal(frontOpenMid.liftZ, 4.5);
+  assert.equal(frontOpenMid.perspTuck, 1);
+  assert.ok(frontOpenMid.edgeSpecOpacity > 0.2);
+  assert.equal(frontOpenPast90.edgeFade, 1);
+  assert.equal(frontOpenPastFade.edgeFade, 0);
+
+  // Closing Front Cover (Intro -> Front Cover, direction 'prev'): swings +180 -> 0deg downward
+  const frontCloseStart = computeMobileCoverFlipKinematics({
+    direction: 'prev',
+    progress: 0,
+  });
+  const frontCloseQuarter = computeMobileCoverFlipKinematics({
+    direction: 'prev',
+    progress: 0.75,
+  });
+  const frontCloseEnd = computeMobileCoverFlipKinematics({
+    direction: 'prev',
+    progress: 1,
+  });
+  assert.equal(frontCloseStart.angleDeg, 180);
+  assert.equal(frontCloseStart.edgeFade, 0);
+  assert.equal(frontCloseQuarter.angleDeg, 45);
+  assert.equal(frontCloseQuarter.edgeFade, 1);
+  assert.equal(frontCloseEnd.angleDeg, 0);
+  assert.equal(frontCloseEnd.edgeFade, 1);
+
+  // Torsional corner twist and perspective tuck engage mid-swing and reset at rest
+  const twisted = computeMobileCoverFlipKinematics({
+    direction: 'next',
+    progress: 0.25,
+    tiltBias: 0.8,
+  });
+  assert.ok(twisted.tiltDeg > 0.4);
+  assert.equal(twisted.perspTuck, 1);
+  assert.equal(frontOpenStart.tiltDeg, 0);
+  assert.equal(frontOpenStart.perspTuck, 1);
+});
+
+test('computeVerticalPaperCurve curls upward cleanly along [0, 180] with zero curvature at rest', () => {
+  const closed = computeVerticalPaperCurve(0, 0, 6, 0);
+  const flipped = computeVerticalPaperCurve(1, 0, 6, 0);
+
+  assert.equal(closed.rootAngle, 0);
+  assert.equal(closed.archLiftZ, 0);
+  assert.equal(closed.edgeFade, 1);
+  assert.equal(flipped.rootAngle, 180);
+  assert.equal(flipped.archLiftZ, 0);
+  assert.equal(flipped.edgeFade, 0);
+  for (let i = 0; i < 6; i++) {
+    assert.equal(closed.deltaAngles[i], 0);
+    assert.equal(flipped.deltaAngles[i], 0);
+  }
+
+  for (const p of [0.04, 0.25, 0.45, 0.7, 0.94]) {
+    const c = computeVerticalPaperCurve(p, 0.4, 6, 0.3);
+    assert.equal(c.deltaAngles.length, 6);
+    let accum = c.rootAngle;
+    assert.ok(accum >= 0 && accum <= 180, `rootAngle out of [0,180] at p=${p}: ${accum}`);
+    for (let i = 1; i < 6; i++) {
+      accum += c.deltaAngles[i];
+      assert.ok(accum >= -0.001 && accum <= 180.001, `strip ${i} angle out of bounds: ${accum}`);
+    }
+  }
+});
+
+test('shouldStartMobileVerticalSwipe turns covers directly and gates scrollable pages at boundaries', () => {
+  // Non-scrollable (covers): up -> next, down -> prev
+  assert.equal(
+    shouldStartMobileVerticalSwipe({dx: 2, dy: -24, isScrollable: false, atTop: true, atBottom: true}),
+    'next',
+  );
+  assert.equal(
+    shouldStartMobileVerticalSwipe({dx: -3, dy: 24, isScrollable: false, atTop: true, atBottom: true}),
+    'prev',
+  );
+
+  // Scrollable middle: yields to native vertical scroll
+  assert.equal(
+    shouldStartMobileVerticalSwipe({dx: 0, dy: -30, isScrollable: true, atTop: false, atBottom: false}),
+    null,
+  );
+  assert.equal(
+    shouldStartMobileVerticalSwipe({dx: 0, dy: 30, isScrollable: true, atTop: false, atBottom: true}),
+    null,
+  );
+
+  // Scrollable at bottom swiping up -> grab & flip upward (next)
+  assert.equal(
+    shouldStartMobileVerticalSwipe({dx: 2, dy: -22, isScrollable: true, atTop: false, atBottom: true}),
+    'next',
+  );
+  // Scrollable at top swiping down -> flip backward (prev)
+  assert.equal(
+    shouldStartMobileVerticalSwipe({dx: -1, dy: 22, isScrollable: true, atTop: true, atBottom: false}),
+    'prev',
+  );
+
+  // Horizontal gesture ignored
+  assert.equal(
+    shouldStartMobileVerticalSwipe({dx: 40, dy: -18, isScrollable: false, atTop: true, atBottom: true}),
+    null,
+  );
+});
+
+test('computeWholeBookTurnPose rotates smoothly from Back Cover (180deg) to Front Cover (0deg) with scale tuck', () => {
+  const start = computeWholeBookTurnPose(0, -9, 56, 0.14);
+  const mid = computeWholeBookTurnPose(0.5, -9, 56, 0.14);
+  const end = computeWholeBookTurnPose(1, -9, 56, 0.14);
+
+  assert.equal(start.rotY, 180);
+  assert.equal(start.scale, 1);
+  assert.equal(start.liftZ, -9);
+
+  assert.ok(Math.abs(mid.rotY - 90) < 0.01);
+  assert.ok(mid.liftZ > 40);
+  assert.ok(mid.scale < 0.9 && mid.scale > 0.84);
+
+  assert.equal(end.rotY, 0);
+  assert.equal(end.scale, 1);
+  assert.equal(end.liftZ, -9);
+});
+
+test('resolveJumpMode uses flipBook when jumping from Back Cover directly to Front Cover', () => {
+  assert.equal(resolveJumpMode(29, 0, 29, 'flipBook'), 'flipBook');
+  assert.equal(resolveJumpMode(29, 0, 29, undefined), 'flipBook');
+  assert.equal(resolveJumpMode(29, 0, 29, 'riffle'), 'riffle');
+  assert.equal(resolveJumpMode(5, 0, 29, 'directCover'), 'directCover');
+  assert.equal(resolveJumpMode(5, 10, 29, undefined), 'riffle');
+});
+
+test('computeMobileBoundaryPullOffset provides rubbery asymptotic pull only at scroll boundaries', () => {
+  assert.equal(computeMobileBoundaryPullOffset(-30, true, false, false), 0);
+  assert.equal(computeMobileBoundaryPullOffset(30, true, false, true), 0);
+
+  const upAtBottom = computeMobileBoundaryPullOffset(-24, true, false, true);
+  const hardUpAtBottom = computeMobileBoundaryPullOffset(-200, true, false, true);
+  assert.ok(upAtBottom < -5 && upAtBottom > -15);
+  assert.ok(hardUpAtBottom >= -15 && hardUpAtBottom < upAtBottom);
+
+  const downAtTop = computeMobileBoundaryPullOffset(24, true, true, false);
+  assert.ok(downAtTop > 5 && downAtTop < 15);
+});
+
+test('computeMobileTiltSheen maps phone orientation and drag arc into clamped sheen variables', () => {
+  const neutral = computeMobileTiltSheen(36, 0, 0, 0);
+  assert.equal(neutral.spotX, 42);
+  assert.equal(neutral.spotY, 36);
+  assert.equal(neutral.ringShiftPct, 50);
+
+  const tiltedRight = computeMobileTiltSheen(52, 28, 0.5, 0.8);
+  assert.ok(tiltedRight.spotX > neutral.spotX);
+  assert.ok(tiltedRight.ringShiftPct > 70);
+  assert.ok(tiltedRight.rimStrength > neutral.rimStrength);
+
+  const extreme = computeMobileTiltSheen(180, -180, 1, -1);
+  assert.ok(extreme.spotX >= 12 && extreme.spotX <= 88);
+  assert.ok(extreme.spotY >= 10 && extreme.spotY <= 84);
+  assert.ok(extreme.ringShiftPct >= 8 && extreme.ringShiftPct <= 92);
 });

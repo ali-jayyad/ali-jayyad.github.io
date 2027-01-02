@@ -24,6 +24,7 @@ import {
   stepLampSpring,
   worldToNorm,
 } from '../utils/lampKinematics';
+import {createReusableCordTube, updateReusableCordTube} from '../utils/lampCordGeometry';
 
 export interface DeskLamp3DProps {
   cover: LampCoverRect;
@@ -407,7 +408,7 @@ export const DeskLamp3D = memo(function DeskLamp3D({
     };
 
     // --- Procedural PBR Textures ---
-    const maxAniso = renderer.capabilities.getMaxAnisotropy?.() ?? 1;
+    const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy?.() ?? 1);
     const plasticBump = track(createPlasticGrainTexture(128, 36));
     plasticBump.anisotropy = maxAniso;
     const brushedTex = track(createBrushedMetalTexture());
@@ -802,26 +803,17 @@ export const DeskLamp3D = memo(function DeskLamp3D({
     upperArmGroup.add(spacer1, spacer2);
     scene.add(upperArmGroup);
 
-    // --- 5. Braided Black Power Cord (smooth dynamic Curve rebuilt only when arm moves) ---
-    let cordGeo = new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0.5, 0.2, 0.8),
-        new THREE.Vector3(1.2, 0, 1.2),
-      ]),
-      16,
-      0.024,
-      6,
-      false,
-    );
-    const _c0 = new THREE.Vector3();
-    const _c1 = new THREE.Vector3();
-    const _c2 = new THREE.Vector3();
-    const _c3 = new THREE.Vector3();
-    const _c4 = new THREE.Vector3();
+    // --- 5. Braided Black Power Cord (reusable in-place BufferGeometry — zero WebGL/heap churn) ---
+    const _c0 = new THREE.Vector3(0, 0, 0);
+    const _c1 = new THREE.Vector3(0.3, 0.1, 0.4);
+    const _c2 = new THREE.Vector3(0.5, 0.2, 0.8);
+    const _c3 = new THREE.Vector3(0.9, 0.1, 1.0);
+    const _c4 = new THREE.Vector3(1.2, 0, 1.2);
     const _prevCordElbow = new THREE.Vector3(NaN, NaN, NaN);
     const _prevCordWrist = new THREE.Vector3(NaN, NaN, NaN);
-    const cordPts = [_c0, _c1, _c2, _c3, _c4];
+    const cordTube = createReusableCordTube([_c0, _c1, _c2, _c3, _c4], 14, 0.022, 5);
+    const [_pt0, _pt1, _pt2, _pt3, _pt4] = cordTube.points;
+    const cordGeo = track(cordTube.geometry);
     const cordMesh = new THREE.Mesh(cordGeo, cordMat);
     scene.add(cordMesh);
 
@@ -1275,41 +1267,32 @@ export const DeskLamp3D = memo(function DeskLamp3D({
         _prevCordWrist.copy(_vWrist);
         const backX = -armSideNormal.x;
         const backY = -armSideNormal.y;
-        _c0.set(
+        _pt0.set(
           _vShoulder.x + backX * 0.18 - 0.08,
           _vShoulder.y + backY * 0.18,
           0.16,
         );
-        _c1.set(
+        _pt1.set(
           (_vShoulder.x + _vElbow.x) * 0.5 + backX * 0.14,
           (_vShoulder.y + _vElbow.y) * 0.5 + backY * 0.14,
           (_vShoulder.z + _vElbow.z) * 0.5 - 0.16,
         );
-        _c2.set(
+        _pt2.set(
           _vElbow.x + backX * 0.18,
           _vElbow.y + backY * 0.18,
           _vElbow.z + 0.04,
         );
-        _c3.set(
+        _pt3.set(
           (_vElbow.x + _vWrist.x) * 0.5 + backX * 0.12,
           (_vElbow.y + _vWrist.y) * 0.5 + backY * 0.12,
           (_vElbow.z + _vWrist.z) * 0.5 - 0.14,
         );
-        _c4.set(
+        _pt4.set(
           _vWrist.x + backX * 0.05,
           _vWrist.y + backY * 0.05,
           _vWrist.z - 0.04,
         );
-        const newCordGeo = new THREE.TubeGeometry(
-          new THREE.CatmullRomCurve3(cordPts),
-          14,
-          0.022,
-          5,
-          false,
-        );
-        cordGeo.dispose();
-        cordGeo = newCordGeo;
-        cordMesh.geometry = cordGeo;
+        updateReusableCordTube(cordTube);
       }
 
       // --- Update Lamp Lighting, Emissives & Volumetric Beam ---
@@ -1426,13 +1409,20 @@ export const DeskLamp3D = memo(function DeskLamp3D({
 
       renderer.render(scene, camera);
 
-      // Expose subtle state attributes on canvas for test verification
-      renderer.domElement.dataset.headU = headNorm.u.toFixed(3);
-      renderer.domElement.dataset.headV = headNorm.v.toFixed(3);
-      renderer.domElement.dataset.hitU = proj.hitNormU.toFixed(3);
-      renderer.domElement.dataset.hitV = proj.hitNormV.toFixed(3);
-      renderer.domElement.dataset.power = effectivePower.toFixed(2);
-      renderer.domElement.dataset.parked = isPoweredOff ? 'true' : 'false';
+      // Expose subtle state attributes on canvas for test verification (skip unchanged writes)
+      const ds = renderer.domElement.dataset;
+      const hu = headNorm.u.toFixed(3);
+      const hv = headNorm.v.toFixed(3);
+      const htu = proj.hitNormU.toFixed(3);
+      const htv = proj.hitNormV.toFixed(3);
+      const pwr = effectivePower.toFixed(2);
+      const prk = isPoweredOff ? 'true' : 'false';
+      if (ds.headU !== hu) ds.headU = hu;
+      if (ds.headV !== hv) ds.headV = hv;
+      if (ds.hitU !== htu) ds.hitU = htu;
+      if (ds.hitV !== htv) ds.hitV = htv;
+      if (ds.power !== pwr) ds.power = pwr;
+      if (ds.parked !== prk) ds.parked = prk;
     };
 
     const scheduleAfterSoftwareDraw = (cb: () => void) => {
@@ -1556,7 +1546,6 @@ export const DeskLamp3D = memo(function DeskLamp3D({
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
-      cordGeo.dispose();
       for (const d of disposables) {
         d.dispose();
       }

@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {memo, useState} from 'react';
 import type {JournalData} from '../types/journal';
 
 const DISCIPLINE_STAMPS = [
@@ -125,7 +125,7 @@ function SiliconToCloudDoodle() {
   );
 }
 
-export function IntroLeftPage({data}: {data: JournalData}) {
+export const IntroLeftPage = memo(function IntroLeftPage({data}: {data: JournalData}) {
   const {profile, projects} = data;
   const [imgErr, setImgErr] = useState(false);
 
@@ -231,9 +231,9 @@ export function IntroLeftPage({data}: {data: JournalData}) {
       </div>
     </div>
   );
-}
+});
 
-export function IntroRightPage({
+export const IntroRightPage = memo(function IntroRightPage({
   data,
   onNext,
 }: {
@@ -381,4 +381,4 @@ export function IntroRightPage({
       </div>
     </div>
   );
-}
+});
